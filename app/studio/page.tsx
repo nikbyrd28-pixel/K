@@ -7,9 +7,7 @@ import {
   Copy, RefreshCw, Camera, Music2, StickyNote, CalendarClock, Scissors,
 } from 'lucide-react'
 
-const SUPA_URL = 'https://qgbjiqdwzgkjkmqyjsmc.supabase.co'
-const SUPA_KEY =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFnYmppcWR3emdramttcXlqc21jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNzc1NTEsImV4cCI6MjA5OTk1MzU1MX0.Naocw-B0B6Z7CLg197yxLezd58a6f5XoMLEiea5b0Ro'
+import { SUPA_URL, SUPA_KEY } from '@/lib/supabase'
 const FN = `${SUPA_URL}/functions/v1/hb-studio`
 
 type Stage = 'new' | 'editing' | 'ready' | 'scheduled' | 'posted'

@@ -10,9 +10,7 @@ import { NewsletterSignup } from '@/components/newsletter-signup'
 
 // Orders are captured into TB Command (the shared Supabase backend) so they
 // appear in the owner's dashboard. This anon key is a public, insert-only key.
-const SUPA_URL = 'https://qgbjiqdwzgkjkmqyjsmc.supabase.co'
-const SUPA_KEY =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFnYmppcWR3emdramttcXlqc21jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNzc1NTEsImV4cCI6MjA5OTk1MzU1MX0.Naocw-B0B6Z7CLg197yxLezd58a6f5XoMLEiea5b0Ro'
+import { SUPA_URL, SUPA_KEY } from '@/lib/supabase'
 const CLIENT = 'hubsandbabydoll'
 const OPTIN_FN = `${SUPA_URL}/functions/v1/hb-optin`
 
