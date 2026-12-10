@@ -426,7 +426,7 @@ function StatsTab({ call }: { call: (a: string, e?: Record<string, unknown>) => 
         <p className="text-xs uppercase tracking-[0.2em] text-primary mb-4">Fulfillment status</p>
         <div className="grid grid-cols-2 gap-4">
           <div className="flex items-center gap-3">
-            <Package className="w-5 h-5 text-amber-500" />
+            <Package className="w-5 h-5 text-amber-700 dark:text-amber-400" />
             <div>
               <p className="text-2xl font-serif">{stats!.pendingOrders}</p>
               <p className="text-xs text-muted-foreground">Awaiting shipment</p>
@@ -1188,17 +1188,17 @@ function StatusBadge({ status }: { status?: string }) {
     </span>
   )
   if (s === 'delivered') return (
-    <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.12em] bg-emerald-500/15 text-emerald-500 px-2 py-0.5 rounded-full">
+    <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.12em] bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 px-2 py-0.5 rounded-full">
       <CheckCircle2 className="w-3 h-3" /> Delivered
     </span>
   )
   if (s === 'packed') return (
-    <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.12em] bg-amber-500/15 text-amber-500 px-2 py-0.5 rounded-full">
+    <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.12em] bg-amber-500/15 text-amber-700 dark:text-amber-400 px-2 py-0.5 rounded-full">
       <Package className="w-3 h-3" /> Packed
     </span>
   )
   if (s === 'pickup_ready') return (
-    <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.12em] bg-blue-500/15 text-blue-500 px-2 py-0.5 rounded-full">
+    <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.12em] bg-blue-500/15 text-blue-700 dark:text-blue-400 px-2 py-0.5 rounded-full">
       <Package className="w-3 h-3" /> Ready
     </span>
   )
@@ -1350,7 +1350,7 @@ function ProductsTab({ call }: { call: (a: string, e?: Record<string, unknown>) 
             <Plus className="w-4 h-4" /> Add product
           </button>
           {lowStockCount > 0 && (
-            <span className="inline-flex items-center gap-1.5 text-xs text-amber-500 border border-amber-500/30 px-3 h-11 bg-amber-500/5">
+            <span className="inline-flex items-center gap-1.5 text-xs text-amber-700 dark:text-amber-400 border border-amber-500/30 px-3 h-11 bg-amber-500/5">
               <AlertTriangle className="w-3.5 h-3.5" /> {lowStockCount} size{lowStockCount === 1 ? '' : 's'} low on stock
             </span>
           )}
@@ -1447,7 +1447,7 @@ function ProductsTab({ call }: { call: (a: string, e?: Record<string, unknown>) 
                             className={`bg-input border rounded-none px-2 h-10 text-sm w-full focus:outline-none focus:border-primary ${lowStock ? 'border-amber-500/60' : 'border-border'}`}
                           />
                           {lowStock && (
-                            <AlertTriangle className="w-3 h-3 text-amber-500 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <AlertTriangle className="w-3 h-3 text-amber-700 dark:text-amber-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
                           )}
                         </div>
                         <label className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.1em] text-muted-foreground">

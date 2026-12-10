@@ -61,7 +61,7 @@ export default function PrivacyPolicyPage() {
     <section className="py-24 lg:py-32 bg-background">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-14 lg:mb-20">
-          <span className="text-xs uppercase tracking-[0.3em] text-primary">Legal</span>
+          <span className="text-xs text-primary">Legal</span>
           <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl leading-[1.1] mt-6 text-balance">
             Privacy Policy
           </h1>

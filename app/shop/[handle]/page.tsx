@@ -179,10 +179,10 @@ export default function ProductDetailPage() {
                       className={[
                         'flex flex-col items-start rounded-md border px-4 py-3 transition-colors text-left min-w-[7rem]',
                         size.soldOut
-                          ? 'border-border text-muted-foreground/60 cursor-not-allowed line-through'
+                          ? 'border-control text-muted-foreground cursor-not-allowed line-through'
                           : isSelected
                             ? 'border-foreground ring-1 ring-foreground text-foreground'
-                            : 'border-border text-foreground hover:border-foreground',
+                            : 'border-control text-foreground hover:border-foreground',
                       ].join(' ')}
                     >
                       <span className="text-sm">{size.label}</span>

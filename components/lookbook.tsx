@@ -14,7 +14,7 @@ export function Lookbook() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-center gap-3 mb-10 lg:mb-12">
           <span className="h-px w-8 bg-primary/50" />
-          <span className="text-xs uppercase tracking-[0.3em] text-primary">The Lookbook</span>
+          <span className="text-xs text-primary">The Lookbook</span>
           <span className="h-px w-8 bg-primary/50" />
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">

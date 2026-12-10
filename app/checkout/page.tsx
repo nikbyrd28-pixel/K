@@ -84,7 +84,7 @@ export default function CheckoutPage() {
         setCodeMsg(data.message || 'That code isn’t valid.')
       }
     } catch {
-      setCodeMsg('Could not check that code — please try again.')
+      setCodeMsg('We couldn\'t check that code. Please try again.')
     } finally {
       setChecking(false)
     }
@@ -283,7 +283,7 @@ export default function CheckoutPage() {
       setDone(true)
       window.scrollTo(0, 0)
     } catch {
-      setError('Could not place your order — please try again, or email hubsbabydoll@gmail.com.')
+      setError('Your order didn\'t go through. Please try again, or email hubsbabydoll@gmail.com.')
     } finally {
       setSubmitting(false)
     }
@@ -308,7 +308,7 @@ export default function CheckoutPage() {
         </div>
         <h1 className="font-serif text-4xl lg:text-5xl mb-5 text-balance">Order received</h1>
         <p className="text-muted-foreground leading-relaxed mb-8 text-pretty">
-          Thank you{form.name ? `, ${form.name.split(' ')[0]}` : ''} — your order is in. {confirmationNote}
+          Thank you{form.name ? `, ${form.name.split(' ')[0]}` : ''}. Your order is in. {confirmationNote}
         </p>
 
         <NewsletterSignup defaultEmail={form.email} />
@@ -316,13 +316,13 @@ export default function CheckoutPage() {
         <div className="mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-4">
           <Link
             href="/shop"
-            className="inline-flex items-center justify-center bg-primary text-primary-foreground hover:bg-primary/90 rounded-none px-9 h-12 text-xs uppercase tracking-[0.2em] font-medium transition-colors"
+            className="inline-flex items-center justify-center bg-primary text-primary-foreground hover:bg-primary/90 rounded-md px-9 h-12 text-xs font-medium transition-colors"
           >
             Shop more
           </Link>
           <Link
             href="/affiliates"
-            className="inline-flex items-center justify-center rounded-none px-9 h-12 text-xs uppercase tracking-[0.2em] font-medium border border-primary/40 text-foreground hover:bg-primary/10 transition-colors"
+            className="inline-flex items-center justify-center rounded-md px-9 h-12 text-xs font-medium border border-primary/40 text-foreground hover:bg-primary/10 transition-colors"
           >
             Earn with us
           </Link>
@@ -335,14 +335,14 @@ export default function CheckoutPage() {
     <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16">
       <Link
         href="/shop"
-        className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.2em] text-muted-foreground hover:text-primary transition-colors mb-8"
+        className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors mb-8"
       >
         <ChevronLeft className="w-4 h-4" /> Back to Shop
       </Link>
 
       <h1 className="font-serif text-4xl lg:text-5xl mb-3 text-balance">Checkout</h1>
       <p className="text-muted-foreground mb-10 text-pretty max-w-xl">
-        Place your order and we&apos;ll confirm your total, availability, and payment personally — handmade,
+        Place your order and we&apos;ll confirm your total, availability, and payment personally. Handmade,
         never rushed.
       </p>
 
@@ -351,7 +351,7 @@ export default function CheckoutPage() {
           <p className="text-muted-foreground mb-6">Your cart is empty.</p>
           <Button
             render={<Link href="/shop">Explore the collection</Link>}
-            className="rounded-none text-xs uppercase tracking-[0.2em]"
+            className="rounded-md text-xs"
           />
         </div>
       ) : (
@@ -359,7 +359,7 @@ export default function CheckoutPage() {
           {/* Form */}
           <div className="flex flex-col gap-8">
             <fieldset className="flex flex-col gap-4">
-              <legend className="text-xs uppercase tracking-[0.2em] text-primary mb-3">Your details</legend>
+              <legend className="text-xs text-primary mb-3">Your details</legend>
               <Field label="Full name" value={form.name} onChange={set('name')} autoComplete="name" />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Field label="Phone" value={form.phone} onChange={set('phone')} type="tel" autoComplete="tel" />
@@ -368,13 +368,13 @@ export default function CheckoutPage() {
             </fieldset>
 
             <fieldset className="flex flex-col gap-4">
-              <legend className="text-xs uppercase tracking-[0.2em] text-primary mb-3">Delivery</legend>
+              <legend className="text-xs text-primary mb-3">Delivery</legend>
               <label className="flex flex-col gap-2">
-                <span className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">How would you like it?</span>
+                <span className="text-sm text-muted-foreground">How would you like it?</span>
                 <select
                   value={form.method}
                   onChange={set('method')}
-                  className="bg-input border border-border rounded-none px-4 h-12 text-foreground focus:outline-none focus:border-primary"
+                  className="bg-input border border-border rounded-md px-4 h-12 text-foreground focus:outline-none focus:border-primary"
                 >
                   <option>Ship to me</option>
                   <option>Local pickup</option>
@@ -396,12 +396,12 @@ export default function CheckoutPage() {
               )}
 
               <label className="flex flex-col gap-2">
-                <span className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">Order notes (optional)</span>
+                <span className="text-sm text-muted-foreground">Order notes (optional)</span>
                 <textarea
                   value={form.notes}
                   onChange={set('notes')}
                   rows={3}
-                  className="bg-input border border-border rounded-none px-4 py-3 text-foreground focus:outline-none focus:border-primary resize-y"
+                  className="bg-input border border-border rounded-md px-4 py-3 text-foreground focus:outline-none focus:border-primary resize-y"
                   placeholder="Scent swaps, delivery timing…"
                 />
               </label>
@@ -422,8 +422,8 @@ export default function CheckoutPage() {
                     onChange={(e) => setGiftMessage(e.target.value)}
                     rows={2}
                     maxLength={300}
-                    className="mt-3 w-full bg-input border border-border rounded-none px-4 py-3 text-foreground focus:outline-none focus:border-primary resize-y"
-                    placeholder="Add a gift message — we'll write it on a card…"
+                    className="mt-3 w-full bg-input border border-border rounded-md px-4 py-3 text-foreground focus:outline-none focus:border-primary resize-y"
+                    placeholder="Add a gift message and we'll write it on a card"
                   />
                 )}
               </div>
@@ -431,7 +431,7 @@ export default function CheckoutPage() {
 
             {/* Marketing opt-in — both unchecked by default, consent not required for purchase */}
             <div className="border border-border rounded-sm p-4 flex flex-col gap-3">
-              <p className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">Stay updated (optional)</p>
+              <p className="text-sm text-muted-foreground">Stay updated (optional)</p>
               <label className="flex items-start gap-3 cursor-pointer">
                 <input
                   type="checkbox"
@@ -467,7 +467,7 @@ export default function CheckoutPage() {
               <Button
                 onClick={payBySquare}
                 disabled={submitting}
-                className="w-full rounded-none bg-primary text-primary-foreground hover:bg-primary/90 text-xs uppercase tracking-[0.2em] h-13 disabled:opacity-60"
+                className="w-full rounded-md bg-primary text-primary-foreground hover:bg-primary/90 text-xs h-13 disabled:opacity-60"
               >
                 {submitting ? (
                   <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Starting secure checkout…</span>
@@ -479,7 +479,7 @@ export default function CheckoutPage() {
                 type="button"
                 onClick={placeOrder}
                 disabled={submitting}
-                className="w-full rounded-none text-muted-foreground hover:text-primary text-xs uppercase tracking-[0.2em] h-11 transition-colors disabled:opacity-60"
+                className="w-full rounded-md text-muted-foreground hover:text-primary text-xs h-11 transition-colors disabled:opacity-60"
               >
                 Pay in Person
               </button>
@@ -491,7 +491,7 @@ export default function CheckoutPage() {
 
           {/* Summary */}
           <aside className="border border-border rounded-sm p-6 bg-card lg:sticky lg:top-24">
-            <h2 className="text-xs uppercase tracking-[0.2em] text-primary mb-5">Your order</h2>
+            <h2 className="text-xs text-primary mb-5">Your order</h2>
             <div className="flex flex-col gap-4">
               {cart.map((item) => (
                 <div key={item.id} className="flex gap-3">
@@ -516,7 +516,7 @@ export default function CheckoutPage() {
                   <span className="text-sm text-primary">Code {appliedCode} · {codeLabel}</span>
                   <button
                     onClick={() => { setDiscount(0); setCode(''); setCodeLabel(''); setCodeMsg(null) }}
-                    className="text-xs uppercase tracking-[0.15em] text-muted-foreground hover:text-primary"
+                    className="text-xs text-muted-foreground hover:text-primary"
                   >
                     Remove
                   </button>
@@ -529,12 +529,12 @@ export default function CheckoutPage() {
                       onChange={(e) => setCode(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), applyCode())}
                       placeholder="Reward or referral code"
-                      className="flex-1 bg-input border border-border rounded-none px-3 h-11 text-sm text-foreground focus:outline-none focus:border-primary uppercase"
+                      className="flex-1 bg-input border border-border rounded-md px-3 h-11 text-sm text-foreground focus:outline-none focus:border-primary"
                     />
                     <button
                       onClick={applyCode}
                       disabled={checking || !code.trim()}
-                      className="rounded-none border border-primary/40 text-primary hover:bg-primary/10 text-xs uppercase tracking-[0.15em] px-4 h-11 disabled:opacity-50"
+                      className="rounded-md border border-primary/40 text-primary hover:bg-primary/10 text-xs px-4 h-11 disabled:opacity-50"
                     >
                       {checking ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Apply'}
                     </button>
@@ -562,7 +562,7 @@ export default function CheckoutPage() {
                 </div>
               )}
               <div className="flex items-center justify-between pt-2">
-                <span className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Estimated total</span>
+                <span className="text-xs text-muted-foreground">Estimated total</span>
                 <span className="font-serif text-2xl text-primary">${total.toFixed(2)}</span>
               </div>
             </div>
@@ -585,7 +585,7 @@ function Field({
 }) {
   return (
     <label className="flex flex-col gap-2">
-      <span className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+      <span className="text-sm text-muted-foreground">
         {label}{optional && <span className="text-foreground/30"> (optional)</span>}
       </span>
       <input
@@ -593,7 +593,7 @@ function Field({
         value={value}
         onChange={onChange}
         autoComplete={autoComplete}
-        className="bg-input border border-border rounded-none px-4 h-12 text-foreground focus:outline-none focus:border-primary"
+        className="bg-input border border-border rounded-md px-4 h-12 text-foreground focus:outline-none focus:border-primary"
       />
     </label>
   )
@@ -613,7 +613,7 @@ function PaymentBox({ total }: { total: number }) {
   return (
     <div className="mx-auto max-w-sm border border-primary/30 bg-card rounded-sm p-6 text-left">
       <div className="flex items-center justify-between mb-5">
-        <span className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Amount due</span>
+        <span className="text-xs text-muted-foreground">Amount due</span>
         <span className="font-serif text-3xl text-primary">${amt}</span>
       </div>
       {methods.length > 0 ? (
@@ -624,18 +624,18 @@ function PaymentBox({ total }: { total: number }) {
               href={m.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center rounded-none bg-primary text-primary-foreground hover:bg-primary/90 text-xs uppercase tracking-[0.2em] h-12 font-medium transition-colors"
+              className="inline-flex items-center justify-center rounded-md bg-primary text-primary-foreground hover:bg-primary/90 text-xs h-12 font-medium transition-colors"
             >
               Pay with {m.name}
             </a>
           ))}
-          <p className="text-[11px] text-muted-foreground mt-1 text-center">
-            Opens the app with your total filled in — every order is confirmed by hand.
+          <p className="text-sm text-muted-foreground mt-1 text-center">
+            Opens the app with your total filled in. Every order is confirmed by hand.
           </p>
         </div>
       ) : (
         <p className="text-sm text-muted-foreground">
-          We&apos;ll send you a quick payment request to finish up — thank you for your patience.
+          We&apos;ll send you a quick payment request to finish up. Thank you for your patience.
         </p>
       )}
     </div>

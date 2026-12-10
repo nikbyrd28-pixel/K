@@ -34,7 +34,7 @@ export function NewsletterSignup({ defaultEmail = '' }: { defaultEmail?: string 
     <div className="mx-auto max-w-sm border border-primary/30 bg-card rounded-sm p-6 text-left mt-8">
       <div className="flex items-center gap-2 text-primary mb-2">
         <Bell className="w-4 h-4" />
-        <span className="text-xs uppercase tracking-[0.2em]">Stay Updated</span>
+        <span className="text-xs">Stay Updated</span>
       </div>
       {state === 'done' ? (
         <div>
@@ -59,12 +59,12 @@ export function NewsletterSignup({ defaultEmail = '' }: { defaultEmail?: string 
                 if (state === 'error') setState('idle')
               }}
               placeholder="Your email"
-              className="flex-1 bg-input border border-border rounded-none px-3 h-11 text-sm text-foreground focus:outline-none focus:border-primary"
+              className="flex-1 bg-input border border-border rounded-md px-3 h-11 text-sm text-foreground focus:outline-none focus:border-primary"
             />
             <button
               type="submit"
               disabled={state === 'loading'}
-              className="rounded-none bg-primary text-primary-foreground hover:bg-primary/90 text-xs uppercase tracking-[0.15em] px-4 h-11 disabled:opacity-60"
+              className="rounded-md bg-primary text-primary-foreground hover:bg-primary/90 text-xs px-4 h-11 disabled:opacity-60"
             >
               {state === 'loading' ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Subscribe'}
             </button>

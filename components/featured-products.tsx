@@ -78,22 +78,16 @@ export function FeaturedProducts({
           })}
         </div>
 
-        {/* Skeleton until the owner's saved edits load (max 4s), so hidden
-            products and old prices are never shown or sold. */}
+        {/* Cards render straight away (good for search engines and speed), but
+            buying waits until the owner's saved edits load (max 4s), so hidden
+            products and old prices can't be bought. */}
         <div
           className="mt-10 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4"
           aria-busy={isLoading}
         >
-          {isLoading
-            ? Array.from({ length: 8 }, (_, i) => (
-                <div key={i} aria-hidden="true">
-                  <div className="aspect-square animate-pulse rounded-md bg-muted" />
-                  <div className="mt-4 h-5 w-2/3 animate-pulse rounded bg-muted" />
-                  <div className="mt-2 h-4 w-full animate-pulse rounded bg-muted" />
-                  <div className="mt-5 h-11 w-full animate-pulse rounded-md bg-muted" />
-                </div>
-              ))
-            : shown.map((product) => <ProductCard key={product.id} product={product} />)}
+          {shown.map((product) => (
+            <ProductCard key={product.id} product={product} disabled={isLoading} />
+          ))}
         </div>
 
         {!isLoading && shown.length === 0 && (

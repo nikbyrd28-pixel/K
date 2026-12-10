@@ -85,7 +85,7 @@ export default function AffiliatesPage() {
 
       setState('done')
     } catch {
-      setErrMsg('Something went wrong — please try again, or email hubsbabydoll@gmail.com.')
+      setErrMsg('Your application didn\'t go through. Please try again, or email hubsbabydoll@gmail.com.')
       setState('error')
     }
   }
@@ -114,7 +114,7 @@ export default function AffiliatesPage() {
           className="mx-auto w-full max-w-sm flex items-center justify-between border border-primary/40 px-5 h-14 hover:bg-primary/10 transition-colors"
         >
           <span className="font-serif text-2xl tracking-wider text-primary">{code}</span>
-          <span className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.15em] text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
             {copied ? (
               <>
                 <Check className="w-4 h-4 text-primary" /> Copied
@@ -128,10 +128,10 @@ export default function AffiliatesPage() {
         </button>
 
         <div className="mt-10 text-left mx-auto max-w-sm border border-border bg-card rounded-sm p-6">
-          <p className="text-xs uppercase tracking-[0.2em] text-primary mb-3">What happens next</p>
+          <p className="text-xs text-primary mb-3">What happens next</p>
           <ul className="text-sm text-muted-foreground leading-relaxed flex flex-col gap-2">
             <li>Share your code anywhere you talk to your people.</li>
-            <li>We track every order placed with it — no links to manage.</li>
+            <li>We track every order placed with it, so there are no links to manage.</li>
             <li>We reach out monthly to settle up what you&apos;ve earned.</li>
           </ul>
         </div>
@@ -139,7 +139,7 @@ export default function AffiliatesPage() {
         <div className="mt-10">
           <Link
             href="/shop"
-            className="inline-flex items-center justify-center bg-primary text-primary-foreground hover:bg-primary/90 rounded-none px-9 h-12 text-xs uppercase tracking-[0.2em] font-medium transition-colors"
+            className="inline-flex items-center justify-center bg-primary text-primary-foreground hover:bg-primary/90 rounded-md px-9 h-12 text-xs font-medium transition-colors"
           >
             Shop the collection
           </Link>
@@ -153,7 +153,7 @@ export default function AffiliatesPage() {
       <section className="bg-background max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 lg:pt-28 text-center">
         <div className="flex items-center justify-center gap-3 mb-5">
           <span className="h-px w-8 bg-primary/50" />
-          <span className="text-xs uppercase tracking-[0.3em] text-primary">Affiliates</span>
+          <span className="text-xs text-primary">Affiliates</span>
           <span className="h-px w-8 bg-primary/50" />
         </div>
         <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl leading-[1.1] mb-6 text-balance">
@@ -180,14 +180,14 @@ export default function AffiliatesPage() {
           <Terms
             icon={<Megaphone className="w-5 h-5" />}
             title="They save too"
-            body={`Your people get ${AUDIENCE_DISCOUNT}% off their order — so the code is worth using, not just worth posting.`}
+            body={`Your people get ${AUDIENCE_DISCOUNT}% off their order, so the code is worth using, not just worth posting.`}
           />
         </div>
       </section>
 
       <section className="max-w-md mx-auto px-4 sm:px-6 lg:px-8 pb-24 lg:pb-32">
         <form onSubmit={apply} className="border border-primary/30 bg-card rounded-sm p-6 flex flex-col gap-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-primary">Get your code</p>
+          <p className="text-xs text-primary">Get your code</p>
 
           <AffField label="Your name" value={form.name} onChange={set('name')} autoComplete="name" />
           <AffField label="Email" value={form.email} onChange={set('email')} type="email" autoComplete="email" />
@@ -197,7 +197,7 @@ export default function AffiliatesPage() {
           <button
             type="submit"
             disabled={state === 'loading'}
-            className="mt-2 inline-flex items-center justify-center bg-primary text-primary-foreground hover:bg-primary/90 rounded-none h-12 text-xs uppercase tracking-[0.2em] font-medium disabled:opacity-60 transition-colors"
+            className="mt-2 inline-flex items-center justify-center bg-primary text-primary-foreground hover:bg-primary/90 rounded-md h-12 text-xs font-medium disabled:opacity-60 transition-colors"
           >
             {state === 'loading' ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Get my code'}
           </button>
@@ -235,7 +235,7 @@ function AffField({
 }) {
   return (
     <label className="flex flex-col gap-2">
-      <span className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
+      <span className="text-xs text-muted-foreground">
         {label}
         {optional && <span className="text-muted-foreground/60"> · optional</span>}
       </span>
@@ -244,7 +244,7 @@ function AffField({
         value={value}
         onChange={onChange}
         autoComplete={autoComplete}
-        className="bg-input border border-border rounded-none px-3 h-11 text-sm text-foreground focus:outline-none focus:border-primary"
+        className="bg-input border border-border rounded-md px-3 h-11 text-sm text-foreground focus:outline-none focus:border-primary"
       />
     </label>
   )
