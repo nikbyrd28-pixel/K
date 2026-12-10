@@ -32,7 +32,12 @@ export interface ProductVariant {
 import { SUPA_URL, SUPA_KEY } from '@/lib/supabase'
 
 const fetcher = (url: string) =>
-  fetch(url, { headers: { apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}` } })
+  fetch(url, {
+    headers: { apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}` },
+    // A hung backend must never leave shoppers on a skeleton: after 4s we fall
+    // back to the built-in catalog.
+    signal: AbortSignal.timeout(4000),
+  })
     .then((res) => (res.ok ? res.json() : []))
     .catch(() => [])
 

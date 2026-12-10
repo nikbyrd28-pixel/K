@@ -6,8 +6,9 @@ import Link from 'next/link'
 import { useShoppingCart } from '@/components/shopping-cart-provider'
 import { getMerch } from '@/lib/merchandising'
 import type { Product } from '@/hooks/use-products'
+import { cartItemId, cartItemTitle } from '@/lib/cart'
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product, disabled = false }: { product: Product; disabled?: boolean }) {
   const { addToCart } = useShoppingCart()
   const { name, description, sizes, badge, allSoldOut } = getMerch(product)
 
@@ -16,11 +17,11 @@ export function ProductCard({ product }: { product: Product }) {
   const sel = sizes[selected]
 
   const handleAdd = () => {
-    if (!sel || sel.soldOut) return
+    if (disabled || !sel || sel.soldOut) return
     addToCart({
-      id: sel.variantId ?? `${product.id}-${sel.label}`,
+      id: cartItemId(product.handle, sel.label),
       variantId: sel.variantId ?? product.variantId,
-      title: `${name} (${sel.label})`,
+      title: cartItemTitle(name, sel.label),
       price: sel.price,
       quantity: 1,
       image: product.image,
@@ -81,12 +82,12 @@ export function ProductCard({ product }: { product: Product }) {
                   disabled={size.soldOut}
                   onClick={() => setSelected(i)}
                   className={[
-                    'rounded-full border px-3 py-1 text-sm transition-colors',
+                    'min-h-11 rounded-full border px-4 text-sm transition-colors',
                     size.soldOut
                       ? 'cursor-not-allowed border-border text-muted-foreground line-through'
                       : isSelected
                         ? 'border-foreground bg-foreground text-background'
-                        : 'border-input hover:border-foreground',
+                        : 'border-control hover:border-foreground',
                   ].join(' ')}
                 >
                   {size.label} <span className="font-semibold">${size.price}</span>
@@ -99,7 +100,7 @@ export function ProductCard({ product }: { product: Product }) {
         <button
           type="button"
           onClick={handleAdd}
-          disabled={allSoldOut || !sel || sel.soldOut}
+          disabled={disabled || allSoldOut || !sel || sel.soldOut}
           className="h-11 w-full rounded-md border border-foreground text-sm font-semibold transition-colors hover:bg-foreground hover:text-background active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-foreground"
         >
           {allSoldOut ? 'Sold out' : 'Add to cart'}

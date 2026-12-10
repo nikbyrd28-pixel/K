@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useProducts } from '@/hooks/use-products'
 import { getMerch } from '@/lib/merchandising'
 import { useShoppingCart } from '@/components/shopping-cart-provider'
+import { cartItemId, cartItemTitle } from '@/lib/cart'
 
 type Box = {
   handle: string
@@ -39,7 +40,7 @@ const BOXES: Box[] = [
 ]
 
 function BoxPanel({ box }: { box: Box }) {
-  const { products } = useProducts()
+  const { products, isLoading } = useProducts()
   const { addToCart } = useShoppingCart()
   const product = products.find((p) => p.handle === box.handle)
   const merch = product ? getMerch(product) : null
@@ -47,11 +48,11 @@ function BoxPanel({ box }: { box: Box }) {
   const soldOut = !size
 
   const add = () => {
-    if (!product || !merch || !size) return
+    if (isLoading || !product || !merch || !size) return
     addToCart({
-      id: size.variantId ?? `${product.id}-${size.label}`,
+      id: cartItemId(product.handle, size.label),
       variantId: size.variantId ?? product.variantId,
-      title: merch.name,
+      title: cartItemTitle(merch.name, size.label),
       price: size.price,
       quantity: 1,
       image: product.image,
@@ -64,7 +65,7 @@ function BoxPanel({ box }: { box: Box }) {
     <article
       className={[
         'flex flex-col overflow-hidden rounded-lg',
-        isPink ? 'bg-pink text-ink' : 'bg-panel-dark text-satin',
+        isPink ? 'bg-pink text-ink [&_:focus-visible]:outline-ink' : 'bg-panel-dark text-satin [&_:focus-visible]:outline-satin',
       ].join(' ')}
     >
       <div className="relative aspect-[4/3]">
@@ -103,7 +104,8 @@ function BoxPanel({ box }: { box: Box }) {
           <button
             type="button"
             onClick={add}
-            disabled={soldOut}
+            disabled={isLoading || soldOut}
+            aria-busy={isLoading}
             className={[
               'h-12 rounded-md px-7 text-sm font-semibold transition-[opacity,transform] hover:opacity-90 active:scale-[0.98] disabled:opacity-40',
               isPink ? 'bg-ink text-satin' : 'bg-pink text-ink',

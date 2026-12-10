@@ -311,7 +311,7 @@ type AnalyticsData = {
 
 function BounceGauge({ rate }: { rate: number }) {
   const pct = Math.round(rate * 100)
-  const color = pct < 40 ? 'text-emerald-400' : pct < 60 ? 'text-amber-400' : 'text-red-400'
+  const color = pct < 40 ? 'text-emerald-700 dark:text-emerald-400' : pct < 60 ? 'text-amber-700 dark:text-amber-400' : 'text-red-700 dark:text-red-400'
   const bg = pct < 40 ? 'bg-emerald-400/15' : pct < 60 ? 'bg-amber-400/15' : 'bg-red-400/15'
   const tip =
     pct < 40
@@ -551,9 +551,9 @@ function customerStage(c: Customer): 'new' | 'loyal' | 'vip' {
 
 const STAGE_LABELS = { new: 'New customer', loyal: 'Regular', vip: 'VIP' }
 const STAGE_COLORS = {
-  new: 'bg-blue-500/15 text-blue-400',
+  new: 'bg-blue-500/15 text-blue-700 dark:text-blue-400',
   loyal: 'bg-primary/15 text-primary',
-  vip: 'bg-amber-500/15 text-amber-400',
+  vip: 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
 }
 
 function CustomersTab({ call }: { call: (a: string, e?: Record<string, unknown>) => Promise<any> }) {
@@ -620,7 +620,7 @@ function CustomersTab({ call }: { call: (a: string, e?: Record<string, unknown>)
 
       {/* Pipeline stage tip */}
       <div className="flex items-start gap-3 border border-border/50 rounded-sm bg-card/50 px-4 py-3">
-        <Star className="w-4 h-4 text-amber-400 mt-0.5 shrink-0" />
+        <Star className="w-4 h-4 text-amber-700 dark:text-amber-400 mt-0.5 shrink-0" />
         <p className="text-xs text-muted-foreground">
           <strong className="text-foreground">Pipeline stages</strong> are automatic — 1 order = New, 2–4 orders = Regular, 5+ = VIP.
           Email leads signed up but haven&apos;t ordered yet — perfect to convert with a welcome code.

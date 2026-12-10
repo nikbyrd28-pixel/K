@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { ProductCard } from '@/components/product-card'
 import { useShoppingCart } from '@/components/shopping-cart-provider'
 import { useProducts } from '@/hooks/use-products'
+import { cartItemId, cartItemTitle } from '@/lib/cart'
 import { getMerch } from '@/lib/merchandising'
 
 export default function ProductDetailPage() {
@@ -59,9 +60,9 @@ export default function ProductDetailPage() {
   const handleAdd = () => {
     if (!sel || sel.soldOut) return
     addToCart({
-      id: `${product.id}-${sel.label}`,
+      id: cartItemId(product.handle, sel.label),
       variantId: sel.variantId ?? `${product.variantId}-${selected}`,
-      title: `${name} (${sel.label})`,
+      title: cartItemTitle(name, sel.label),
       price: sel.price,
       quantity: 1,
       image: product.image,

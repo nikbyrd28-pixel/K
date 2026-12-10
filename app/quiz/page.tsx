@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { ChevronLeft, Check, Sparkles } from 'lucide-react'
 import { CATALOG, type CatalogItem } from '@/lib/catalog'
 import { useShoppingCart } from '@/components/shopping-cart-provider'
+import { cartItemId, cartItemTitle } from '@/lib/cart'
 
 type Choice = { label: string; value: string; hint?: string }
 type Question = { id: string; prompt: string; choices: Choice[] }
@@ -117,9 +118,9 @@ export default function QuizPage() {
               <button
                 onClick={() => {
                   addToCart({
-                    id: `hb-${result.handle}-${size.size}`,
+                    id: cartItemId(result.handle, size.size),
                     variantId: `hb-${result.handle}-v`,
-                    title: `${result.name} (${size.size})`,
+                    title: cartItemTitle(result.name, size.size),
                     price: size.price,
                     quantity: 1,
                     image: result.image,

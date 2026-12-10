@@ -8,5 +8,11 @@ export const metadata: Metadata = {
 }
 
 export default function ShopPage() {
-  return <FeaturedProducts heading="Shop everything" headingLevel="h1" />
+  return (
+    <FeaturedProducts
+      heading="Shop everything"
+      headingLevel="h1"
+      intro="Gift boxes, body oils, butters, washes and beard care in five scents."
+    />
+  )
 }

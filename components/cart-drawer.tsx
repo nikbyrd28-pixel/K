@@ -6,6 +6,7 @@ import { X, Plus, Minus, ShoppingBag } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useShoppingCart } from './shopping-cart-provider'
 import { useProducts } from '@/hooks/use-products'
+import { cartItemId, cartItemTitle } from '@/lib/cart'
 import { getMerch } from '@/lib/merchandising'
 
 export function CartDrawer() {
@@ -149,7 +150,7 @@ export function CartDrawer() {
 // Suggests a couple of products not already in the cart — one tap to add.
 function CompleteYourOrder() {
   const { cart, addToCart } = useShoppingCart()
-  const { products } = useProducts()
+  const { products, isLoading } = useProducts()
 
   const inCart = (name: string) => cart.some((i) => i.title.startsWith(name))
 
@@ -158,7 +159,7 @@ function CompleteYourOrder() {
     .filter(({ merch }) => !merch.allSoldOut && !inCart(merch.name))
     .slice(0, 2)
 
-  if (suggestions.length === 0) return null
+  if (isLoading || suggestions.length === 0) return null
 
   return (
     <div className="border-t border-border px-6 py-5">
@@ -182,15 +183,15 @@ function CompleteYourOrder() {
               <button
                 onClick={() =>
                   addToCart({
-                    id: size.variantId ?? `${product.id}-${size.label}`,
+                    id: cartItemId(product.handle, size.label),
                     variantId: size.variantId ?? product.variantId,
-                    title: `${merch.name} (${size.label})`,
+                    title: cartItemTitle(merch.name, size.label),
                     price: size.price,
                     quantity: 1,
                     image: product.image,
                   })
                 }
-                className="flex-shrink-0 inline-flex h-11 items-center gap-1 rounded-md border border-input px-3 text-sm hover:border-foreground"
+                className="flex-shrink-0 inline-flex h-11 items-center gap-1 rounded-md border border-control px-3 text-sm hover:border-foreground"
                 aria-label={`Add ${merch.name}`}
               >
                 <Plus className="w-3.5 h-3.5" /> Add

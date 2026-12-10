@@ -104,7 +104,7 @@ export function Newsletter() {
               autoComplete="email"
               required
               aria-label="Your email address"
-              className="h-12 rounded-md border border-input bg-card px-4 text-foreground placeholder:text-muted-foreground focus:border-foreground focus:outline-none"
+              className="h-12 rounded-md border border-control bg-card px-4 text-foreground placeholder:text-muted-foreground focus:border-foreground focus:outline-none"
             />
             <label htmlFor="nl-phone" className="-mb-2 text-left text-sm font-medium">
               Phone <span className="font-normal text-muted-foreground">(optional, for text alerts)</span>
@@ -120,7 +120,7 @@ export function Newsletter() {
               placeholder="(555) 123-4567"
               autoComplete="tel"
               aria-label="Phone number (optional)"
-              className="h-12 rounded-md border border-input bg-card px-4 text-foreground placeholder:text-muted-foreground focus:border-foreground focus:outline-none"
+              className="h-12 rounded-md border border-control bg-card px-4 text-foreground placeholder:text-muted-foreground focus:border-foreground focus:outline-none"
             />
 
             {/* SMS opt-in — only shown once a valid phone is entered */}

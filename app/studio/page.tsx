@@ -43,10 +43,10 @@ const STAGES: { key: Stage; label: string }[] = [
 
 const STAGE_STYLE: Record<Stage, string> = {
   new: 'border-border text-muted-foreground',
-  editing: 'border-sky-500/60 text-sky-400',
+  editing: 'border-sky-500/60 text-sky-700 dark:text-sky-400',
   ready: 'border-primary/60 text-primary',
-  scheduled: 'border-amber-500/60 text-amber-400',
-  posted: 'border-emerald-500/60 text-emerald-400',
+  scheduled: 'border-amber-500/60 text-amber-700 dark:text-amber-400',
+  posted: 'border-emerald-500/60 text-emerald-700 dark:text-emerald-400',
 }
 
 export default function StudioPage() {
@@ -546,7 +546,7 @@ function StudioCard({
         </div>
 
         {!isEditor && item.status === 'scheduled' && item.scheduled_at && (
-          <p className="text-xs text-amber-400 flex items-center gap-1.5">
+          <p className="text-xs text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
             <CalendarClock className="w-3.5 h-3.5" /> {new Date(item.scheduled_at).toLocaleString()}
           </p>
         )}
@@ -563,7 +563,7 @@ function StudioCard({
         )}
         {item.editor_notes && (
           <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2 border-l-2 border-sky-500/40 pl-2">
-            <span className="text-sky-400/80">Editor:</span> {item.editor_notes}
+            <span className="text-sky-700 dark:text-sky-400/80">Editor:</span> {item.editor_notes}
           </p>
         )}
 
