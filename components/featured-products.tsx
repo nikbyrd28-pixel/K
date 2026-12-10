@@ -38,9 +38,9 @@ export function FeaturedProducts({
           <div className="max-w-xl">
             <Heading className="text-4xl leading-[1.05] lg:text-5xl text-balance">{heading}</Heading>
             <p className="mt-3 text-muted-foreground text-pretty">
-              Five scents, each in an oil, a butter or a wash.{' '}
+              Five scents across oils, butters, washes and beard care.{' '}
               <Link href="/quiz" className="font-medium text-foreground underline underline-offset-4">
-                Not sure which? Take the 30-second scent quiz.
+                Not sure which? Take the scent quiz.
               </Link>
             </p>
           </div>

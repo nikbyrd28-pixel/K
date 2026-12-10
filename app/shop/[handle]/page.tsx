@@ -41,7 +41,7 @@ export default function ProductDetailPage() {
       <div className="max-w-3xl mx-auto px-4 py-32 text-center">
         <h1 className="text-3xl mb-4">We can&apos;t find that product</h1>
         <p className="text-muted-foreground mb-8">
-          We couldn&apos;t find what you were looking for.
+          Browse the shop to see what&apos;s available.
         </p>
         <Button
           render={<Link href="/shop">Back to shop</Link>}
@@ -211,9 +211,8 @@ export default function ProductDetailPage() {
             </Button>
 
             <ul className="mt-10 pt-8 border-t border-border space-y-3 text-sm text-muted-foreground">
-              <li>Handcrafted in small batches with pure botanicals.</li>
-              <li>Cruelty free and made without harsh synthetic fillers.</li>
-              <li>All-day, therapeutic-grade hydration.</li>
+              <li>Handmade at home in small batches.</li>
+              <li>Shipping or local pickup, chosen at checkout.</li>
             </ul>
           </div>
         </div>

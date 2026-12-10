@@ -16,7 +16,7 @@
 //        { size: '2 oz', price: 15, soldOut: true }
 //
 //  💛  TO PUT A LITTLE TAG ON A SIZE (like "Most Popular")
-//      Add  `, badge: 'Most Popular'`  after the price.
+//      Add  `, badge: 'Most popular'`  after the price.
 //
 //  💛  TO HIDE A PRODUCT FOR NOW
 //      Put two slashes  //  at the front of every one of its lines,
@@ -78,7 +78,7 @@ export const CATALOG: CatalogItem[] = [
       'Hand-poured oil, whipped body butter and body wash, packed together in one keepsake box. A complete moment of care, ready to gift or keep.',
     image: '/products/pro-brand-box.jpg',
     imageAlt: 'Signature Hubs & Babydoll gift box',
-    sizes: [{ size: 'Gift box', price: 55, badge: 'Best Gift' }], // GUESS
+    sizes: [{ size: 'Gift box', price: 55, badge: 'Best gift' }], // GUESS
   },
 
   // ---- BODY OILS (Harmony line) ------------------------------------------
@@ -95,10 +95,10 @@ export const CATALOG: CatalogItem[] = [
     handle: 'harmony-jasmine-gardenia-body-oil',
     name: 'Harmony Jasmine & Gardenia Body Oil',
     description:
-      'The timeless elegance of Jasmine & Gardenia in a blend of jojoba, sweet almond, flaxseed, and castor oils with Vitamin E. Melts in to nourish, soften, and reveal a luminous glow.',
+      'Jasmine & Gardenia in a blend of jojoba, sweet almond, flaxseed, and castor oils with Vitamin E. Melts in to nourish, soften, and reveal a luminous glow.',
     image: '/products/oil-jasmine-gardenia.jpg',
     imageAlt: 'Harmony Jasmine & Gardenia Body Oil by Hubs & Babydoll',
-    sizes: [{ size: '3.5 oz', price: 10, badge: 'Most Popular' }],
+    sizes: [{ size: '3.5 oz', price: 10, badge: 'Most popular' }],
   },
   {
     handle: 'harmony-chocolate-body-oil',
@@ -115,7 +115,7 @@ export const CATALOG: CatalogItem[] = [
     handle: 'jasmine-gardenia-body-butter',
     name: 'Jasmine & Gardenia Body Butter',
     description:
-      'Curated shea, mango, and coco butters with jojoba, sweet almond, flaxseed, and castor oils, Vitamin E, and notes of Jasmine & Gardenia. Rich hydration with a balanced, non-greasy finish.',
+      'Shea, mango, and coco butters with jojoba, sweet almond, flaxseed, and castor oils, Vitamin E, and notes of Jasmine & Gardenia. Rich hydration with a balanced, non-greasy finish.',
     image: '/products/butter-jasmine-gardenia.jpg',
     imageAlt: 'Jasmine & Gardenia Body Butter by Hubs & Babydoll',
     sizes: [
@@ -127,7 +127,7 @@ export const CATALOG: CatalogItem[] = [
     handle: 'lavender-rose-body-butter',
     name: 'Lavender Rose Body Butter',
     description:
-      'Curated shea, mango, and coco butters with jojoba, sweet almond, flaxseed, and castor oils, Vitamin E, and notes of Lavender & Rose. Calming, romantic, deeply nourishing.',
+      'Shea, mango, and coco butters with jojoba, sweet almond, flaxseed, and castor oils, Vitamin E, and notes of Lavender & Rose. Calming, romantic, deeply nourishing.',
     image: '/products/butter-lavender-rose.jpg',
     imageAlt: 'Lavender Rose Body Butter by Hubs & Babydoll',
     sizes: [

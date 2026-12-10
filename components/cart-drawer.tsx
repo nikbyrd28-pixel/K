@@ -122,7 +122,7 @@ export function CartDrawer() {
               <span className="font-heading text-2xl">${subtotal.toFixed(2)}</span>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              You&apos;ll add your details and choose how to pay on the next page.
+              Next, add your details, pick shipping or local pickup, and pay.
             </p>
             <Link
               href="/checkout"

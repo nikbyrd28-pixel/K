@@ -112,7 +112,7 @@ function BoxPanel({ box }: { box: Box }) {
             {soldOut ? 'Sold out' : 'Add to cart'}
           </button>
           <Link href={`/shop/${box.handle}`} className="text-sm font-medium underline underline-offset-4">
-            See the box
+            See box details
           </Link>
         </div>
       </div>
