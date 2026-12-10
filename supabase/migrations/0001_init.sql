@@ -408,6 +408,13 @@ language sql security definer set search_path = public as $$
    where code = upper(p_code);
 $$;
 
+-- Postgres grants EXECUTE to PUBLIC on new functions, and the revoke above ran
+-- before these functions existed. Revoke again now so anon cannot call them
+-- through /rest/v1/rpc.
+revoke all on function public.hb_analytics() from public, anon, authenticated;
+revoke all on function public.hb_claim_discount(text) from public, anon, authenticated;
+revoke all on function public.hb_release_discount(text) from public, anon, authenticated;
+
 grant execute on function public.hb_analytics() to service_role;
 grant execute on function public.hb_claim_discount(text) to service_role;
 grant execute on function public.hb_release_discount(text) to service_role;
