@@ -90,7 +90,16 @@ export default function StudioPage() {
         body: JSON.stringify({ password: pw, action, ...extra }),
       })
       const data = await res.json()
+      if (res.status === 401 && pw.startsWith('hbs1.')) {
+        localStorage.removeItem('hb_pw')
+        setAuthed(false)
+        setPw('')
+      }
       if (!res.ok) throw new Error(data?.error || 'Something went wrong.')
+      if (typeof data?.session === 'string') {
+        setPw(data.session)
+        localStorage.setItem('hb_pw', data.session)
+      }
       return data
     },
     [pw],
@@ -135,7 +144,12 @@ export default function StudioPage() {
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data?.error || 'Could not sign in.')
-      localStorage.setItem('hb_pw', pw)
+      // Keep the session token the server returns, never the password itself.
+      const token = typeof data.session === 'string' ? data.session : ''
+      if (token) {
+        localStorage.setItem('hb_pw', token)
+        setPw(token)
+      }
       setItems(data.content || [])
       if (data.user) setMe(data.user)
       setAuthed(true)

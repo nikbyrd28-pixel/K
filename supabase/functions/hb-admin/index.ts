@@ -1,5 +1,7 @@
 // hb-admin: everything the /admin dashboard does.
 // Request:  POST { password, action, ...fields }
+//           `password` is the real password only on sign-in; after that the
+//           screen sends the `session` token returned by the sign-in call.
 // Response: JSON, or { error } with a 4xx/5xx status.
 
 import { HttpError, json, money, serve, slugify, str, type Body } from '../_shared/http.ts'
@@ -30,8 +32,9 @@ const ACCESS: Record<string, Role[]> = {
 }
 
 const STORE_TZ = Deno.env.get('STORE_TIMEZONE') || 'America/New_York'
-const ORDER_COLUMNS = 'id, created_at, name, phone, email, service, pickup, message, status, tracking_number'
-const ORDER_STATUSES = ['', 'packed', 'shipped', 'delivered', 'pickup_ready']
+const ORDER_COLUMNS =
+  'id, created_at, name, phone, email, service, pickup, message, status, tracking_number, total, code, payment_method, payment_status, paid_at'
+const ORDER_STATUSES = ['', 'packed', 'shipped', 'delivered', 'pickup_ready', 'cancelled']
 
 const publicUser = (u: AdminUser) => ({ name: u.name, role: u.role, email: u.email })
 
@@ -68,7 +71,11 @@ async function loadSubscribers(): Promise<Subscriber[]> {
   if (a.error) throw a.error
   if (b.error) throw b.error
   const byEmail = new Map<string, Subscriber>()
-  for (const r of [...(a.data ?? []), ...(b.data ?? [])]) {
+  const rows: Array<{ id: string | number; email: unknown; name?: unknown; created_at: string }> = [
+    ...(a.data ?? []),
+    ...(b.data ?? []),
+  ]
+  for (const r of rows) {
     const email = String(r.email ?? '').trim()
     if (!email) continue
     const k = email.toLowerCase()
@@ -112,7 +119,7 @@ async function assertNotLastOwner(id: string) {
 }
 
 serve(async (req: Request, body: Body) => {
-  const user = await authenticate(req, body)
+  const { user, session } = await authenticate(req, body)
   const sb = db()
   const action = str(body.action, 40)
 
@@ -122,7 +129,7 @@ serve(async (req: Request, body: Body) => {
       // The sign-in screen calls this for every role, so it must succeed for
       // everyone; roles without order access just get empty lists.
       if (!ACCESS.orders.includes(user.role)) {
-        return json({ user: publicUser(user), orders: [], subscribers: [] })
+        return json({ user: publicUser(user), session, orders: [], subscribers: [] })
       }
       const [orders, subs] = await Promise.all([
         sb
@@ -137,6 +144,7 @@ serve(async (req: Request, body: Body) => {
       if (orders.error) throw orders.error
       return json({
         user: publicUser(user),
+        session,
         orders: orders.data ?? [],
         subscribers: subs.map((s) => ({ id: s.id, email: s.email })),
       })
@@ -305,8 +313,15 @@ serve(async (req: Request, body: Body) => {
       requireRole(user, ACCESS.productDelete)
       const handle = slugify(str(body.handle, 120))
       if (!handle) throw new HttpError(400, 'Which product?')
-      const { error } = await sb.from('hb_products').delete().eq('handle', handle)
+      // Hide instead of erasing: an erased row would fall back to the built-in
+      // catalog on the site but could no longer be priced for checkout.
+      const { data, error } = await sb
+        .from('hb_products')
+        .update({ active: false, updated_by: user.name })
+        .eq('handle', handle)
+        .select('handle')
       if (error) throw error
+      if (!data || data.length === 0) throw new HttpError(404, 'That product isn’t saved yet.')
       return json({ ok: true })
     }
 
@@ -400,19 +415,32 @@ serve(async (req: Request, body: Body) => {
 
       if (a.id) {
         const id = str(a.id, 60)
+        if (!/^[0-9a-f-]{36}$/.test(id)) throw new HttpError(400, 'Which login?')
+        const { data: current, error: curErr } = await sb
+          .from('hb_admins')
+          .select('id, role, active, session_version')
+          .eq('id', id)
+          .maybeSingle()
+        if (curErr) throw curErr
+        if (!current) throw new HttpError(404, 'That login no longer exists.')
         if (role !== 'owner') await assertNotLastOwner(id)
         const patch: Record<string, unknown> = { name, role }
+        let revoke = role !== current.role
         if (typeof a.active === 'boolean') {
           if (!a.active) await assertNotLastOwner(id)
           patch.active = a.active
+          if (!a.active) revoke = true
         }
         if (password) {
+          revoke = true
           checkPasswordRules(password)
           if (await passwordInUse(password, id)) {
             throw new HttpError(409, 'Someone else already uses that password. Pick a different one.')
           }
           patch.password_hash = await hashPassword(password)
         }
+        // Signs that person out everywhere when access or password changes.
+        if (revoke) patch.session_version = current.session_version + 1
         const { data, error } = await sb.from('hb_admins').update(patch).eq('id', id).select('id, name, role, active').single()
         if (error) throw error
         return json({ admin: data })
@@ -434,7 +462,7 @@ serve(async (req: Request, body: Body) => {
     case 'admin_delete': {
       requireRole(user, ACCESS.team)
       const id = str(body.id, 60)
-      if (!id) throw new HttpError(400, 'Which login?')
+      if (!/^[0-9a-f-]{36}$/.test(id)) throw new HttpError(400, 'Which login?')
       if (id === user.id) throw new HttpError(400, 'You can’t remove your own login.')
       await assertNotLastOwner(id)
       const { error } = await sb.from('hb_admins').delete().eq('id', id)

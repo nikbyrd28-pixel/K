@@ -1,0 +1,27 @@
+project_id = "hubs-and-babydoll"
+
+# Supabase project config for the Hubs & Babydoll backend.
+# Every function is called with the public anon key from the site (or by
+# Square for the webhook) and does its own sign-in, signature or rate checks,
+# so the gateway's JWT check is off.
+
+[functions.hb-admin]
+verify_jwt = false
+
+[functions.hb-order]
+verify_jwt = false
+
+[functions.hb-discount]
+verify_jwt = false
+
+[functions.hb-optin]
+verify_jwt = false
+
+[functions.hb-affiliates]
+verify_jwt = false
+
+[functions.hb-studio]
+verify_jwt = false
+
+[functions.hb-square-webhook]
+verify_jwt = false

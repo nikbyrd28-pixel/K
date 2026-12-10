@@ -55,33 +55,7 @@ export default function AffiliatesPage() {
       if (!res.ok || !data.code) throw new Error('no code')
       setCode(data.code)
 
-      // Send the application through to the owner's dashboard as a lead so she
-      // can vet the partner and reach out. Fire-and-forget: a failure here must
-      // never cost the applicant their code.
-      fetch(`${SUPA_URL}/rest/v1/client_leads`, {
-        method: 'POST',
-        headers: {
-          apikey: SUPA_KEY,
-          Authorization: `Bearer ${SUPA_KEY}`,
-          'Content-Type': 'application/json',
-          Prefer: 'return=minimal',
-        },
-        body: JSON.stringify({
-          client: CLIENT,
-          kind: 'affiliate',
-          name: form.name.trim(),
-          email: form.email.trim(),
-          service: `Affiliate · code ${data.code}`,
-          message:
-            `NEW AFFILIATE — hubsandbabydoll.com\n\n` +
-            `Name: ${form.name.trim()}\n` +
-            `Email: ${form.email.trim()}\n` +
-            (form.social ? `Social: ${form.social.trim()}\n` : '') +
-            (form.audience ? `Audience: ${form.audience.trim()}\n` : '') +
-            `Code issued: ${data.code}\n` +
-            `Commission: ${COMMISSION_PERCENT}% per order`,
-        }),
-      }).catch(() => {})
+      // The server records the application for the owner's dashboard.
 
       setState('done')
     } catch {

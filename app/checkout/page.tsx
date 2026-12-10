@@ -11,15 +11,7 @@ import { NewsletterSignup } from '@/components/newsletter-signup'
 // Orders are captured into TB Command (the shared Supabase backend) so they
 // appear in the owner's dashboard. This anon key is a public, insert-only key.
 import { SUPA_URL, SUPA_KEY } from '@/lib/supabase'
-const CLIENT = 'hubsandbabydoll'
-const OPTIN_FN = `${SUPA_URL}/functions/v1/hb-optin`
-
-// A2P-required disclosure — exact wording stored in DB for carrier audit trail
-const SMS_DISCLOSURE =
-  'By providing your phone number and checking this box, you agree to receive recurring ' +
-  'automated marketing text messages from Hubs & Babydoll at the number provided. ' +
-  'Msg & data rates may apply. Consent is not a condition of purchase. ' +
-  'Text STOP to cancel, HELP for help. Message frequency varies.'
+// SMS consent wording lives in supabase/functions/hb-order (must match the checkbox text below).
 
 // Payment handles — fill these in to turn on one-tap payment at checkout.
 // (Leave blank and customers are told you'll send a payment request.)
@@ -52,14 +44,10 @@ export default function CheckoutPage() {
   const [codeMsg, setCodeMsg] = useState<string | null>(null)
   const [checking, setChecking] = useState(false)
 
-  const shipping = 12
+  // Estimate only: the server (hb-order) prices the order and its total is final.
+  const shipping = form.method === 'Ship to me' ? 12 : 0
   const total = Math.max(0, Math.round((subtotal - discount + shipping) * 100) / 100)
   const appliedCode = discount > 0 ? code.toUpperCase() : ''
-  // Payment amounts are scaled so the charged total matches the discounted total.
-  const payItems = () => {
-    const factor = subtotal > 0 ? total / subtotal : 1
-    return cart.map((i) => ({ name: i.title, amount: Math.round(i.price * factor * 100) / 100, quantity: i.quantity }))
-  }
 
   const applyCode = async () => {
     const c = code.trim()
@@ -93,7 +81,7 @@ export default function CheckoutPage() {
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }))
 
-  // Returning from Stripe hosted checkout (success_url = /checkout?paid=1).
+  // Returning from Square checkout (redirect_url = /checkout?paid=1).
   useEffect(() => {
     if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('paid') === '1') {
       clearCart()
@@ -111,162 +99,51 @@ export default function CheckoutPage() {
     return null
   }
 
-  const recordOrder = async (payLabel: string) => {
-    const items = cart.map((i) => `- ${i.title} x ${i.quantity}  ($${(i.price * i.quantity).toFixed(2)})`).join('\n')
-    const ship =
-      form.method === 'Ship to me'
-        ? `${form.address}${form.address2 ? ', ' + form.address2 : ''}, ${form.city}, ${form.state} ${form.zip}`
-        : form.method
-    const message =
-      `NEW ORDER — hubsandbabydoll.com\n\n${items}\n\nSubtotal: $${subtotal.toFixed(2)}\n` +
-      (shipping > 0 ? `Shipping: $${shipping.toFixed(2)}\n` : '') +
-      (appliedCode ? `Code ${appliedCode}: -$${discount.toFixed(2)}\n` : '') +
-      `Total: $${total.toFixed(2)}\n` +
-      `Payment: ${payLabel}\nFulfillment: ${form.method}\n` +
-      (form.method === 'Ship to me' ? `Ship to: ${ship}\n` : '') +
-      (isGift ? `🎁 GIFT${giftMessage ? ` — message: "${giftMessage}"` : ''}\n` : '') +
-      (form.notes ? `Notes: ${form.notes}\n` : '')
-    const res = await fetch(`${SUPA_URL}/rest/v1/client_leads`, {
-      method: 'POST',
-      headers: {
-        apikey: SUPA_KEY,
-        Authorization: `Bearer ${SUPA_KEY}`,
-        'Content-Type': 'application/json',
-        Prefer: 'return=minimal',
-      },
-      body: JSON.stringify({
-        client: CLIENT,
-        kind: 'order',
-        name: form.name.trim(),
-        phone: form.phone.trim(),
-        email: form.email.trim(),
-        service: `Order · ${cartCount} item${cartCount > 1 ? 's' : ''} · $${total.toFixed(2)}${appliedCode ? ` · ${appliedCode}` : ''} · ${payLabel}`,
-        pickup: ship,
-        message,
-      }),
-    })
-    if (!res.ok) throw new Error('http ' + res.status)
-
-    // Count the code redemption (best-effort; never blocks the order).
-    if (appliedCode) {
-      fetch(`${SUPA_URL}/functions/v1/hb-discount`, {
-        method: 'POST',
-        headers: { apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'redeem', code: appliedCode }),
-      }).catch(() => {})
-    }
-
-    // Record marketing opt-in consent (fire-and-forget — never blocks the order)
-    if (emailOptIn || smsOptIn) {
-      fetch(OPTIN_FN, {
-        method: 'POST',
-        headers: { apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: form.email.trim() || null,
-          phone: smsOptIn ? form.phone.trim() : null,
-          email_opt_in: emailOptIn && !!form.email.trim(),
-          sms_opt_in: smsOptIn && !!form.phone.trim(),
-          sms_consent_disclosure: smsOptIn && form.phone.trim() ? SMS_DISCLOSURE : null,
-          source: 'checkout_form',
-        }),
-      }).catch(() => {})
-    }
-
-    // Fire an email alert to the owner (turns on once RESEND_API_KEY is set;
-    // no-ops otherwise). Fire-and-forget — never blocks or fails the order.
-    fetch(`${SUPA_URL}/functions/v1/hb-notify`, {
+  // One secure call: the server re-prices the cart, applies the code, records
+  // the order, alerts the owner and (for card) returns the Square checkout URL.
+  const submitOrder = async (pay: 'square' | 'later') => {
+    const res = await fetch(`${SUPA_URL}/functions/v1/hb-order`, {
       method: 'POST',
       headers: { apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        name: form.name.trim(),
-        phone: form.phone.trim(),
-        email: form.email.trim(),
-        total: total.toFixed(2),
+        items: cart.map((i) => ({ id: i.id, quantity: i.quantity })),
+        code: appliedCode || undefined,
+        customer: { name: form.name.trim(), email: form.email.trim(), phone: form.phone.trim() },
         method: form.method,
-        ship,
-        payment: payLabel + (appliedCode ? ` · code ${appliedCode}` : ''),
-        items: cart.map((i) => ({ name: i.title, quantity: i.quantity, amount: (i.price * i.quantity).toFixed(2) })),
+        address:
+          form.method === 'Ship to me'
+            ? {
+                line1: form.address.trim(),
+                line2: form.address2.trim(),
+                city: form.city.trim(),
+                state: form.state.trim(),
+                zip: form.zip.trim(),
+              }
+            : null,
+        notes: form.notes.trim(),
+        gift: { isGift, message: giftMessage.trim() },
+        optin: { email: emailOptIn, sms: smsOptIn },
+        pay,
       }),
-    }).catch(() => {})
+    })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok || !data.ok) throw new Error(data.error || 'Your order didn\'t go through. Please try again.')
+    return data as { ok: true; total: number; url?: string }
   }
 
-  // Pay now with a card via Stripe hosted checkout.
-  const payByCard = async () => {
-    setError(null)
-    const v = validate()
-    if (v) return setError(v)
-    setSubmitting(true)
-    try {
-      await recordOrder('Card (pending)')
-      const res = await fetch(`${SUPA_URL}/functions/v1/hb-checkout`, {
-        method: 'POST',
-        headers: { apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: form.name.trim(),
-          email: form.email.trim(),
-          phone: form.phone.trim(),
-          items: payItems(),
-          // Hand Square the address they already typed here so its checkout
-          // pre-fills instead of asking for the same thing a second time.
-          method: form.method,
-          address:
-            form.method === 'Ship to me'
-              ? {
-                  line1: form.address.trim(),
-                  line2: form.address2.trim(),
-                  city: form.city.trim(),
-                  state: form.state.trim(),
-                  zip: form.zip.trim(),
-                }
-              : null,
-        }),
-      })
-      const data = await res.json()
-      if (!res.ok || !data.url) throw new Error(data.error || 'Could not start card checkout.')
-      window.location.href = data.url
-    } catch (e) {
-      setSubmitting(false)
-      setError(e instanceof Error ? e.message : 'Could not start card checkout.')
-    }
-  }
-
-  // Pay now with a card via Square hosted checkout.
+  // Pay now with a card on Square's secure checkout page.
   const payBySquare = async () => {
     setError(null)
     const v = validate()
     if (v) return setError(v)
     setSubmitting(true)
     try {
-      await recordOrder('Square (pending)')
-      const res = await fetch(`${SUPA_URL}/functions/v1/hb-square-checkout`, {
-        method: 'POST',
-        headers: { apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: form.name.trim(),
-          email: form.email.trim(),
-          phone: form.phone.trim(),
-          items: payItems(),
-          // Hand Square the address they already typed here so its checkout
-          // pre-fills instead of asking for the same thing a second time.
-          method: form.method,
-          address:
-            form.method === 'Ship to me'
-              ? {
-                  line1: form.address.trim(),
-                  line2: form.address2.trim(),
-                  city: form.city.trim(),
-                  state: form.state.trim(),
-                  zip: form.zip.trim(),
-                }
-              : null,
-        }),
-      })
-      const data = await res.json()
-      if (!res.ok || !data.url) throw new Error(data.error || 'Could not start Square checkout.')
+      const data = await submitOrder('square')
+      if (!data.url) throw new Error('Card payment isn\'t available right now. Choose pay later instead.')
       window.location.href = data.url
     } catch (e) {
       setSubmitting(false)
-      setError(e instanceof Error ? e.message : 'Could not start Square checkout.')
+      setError(e instanceof Error ? e.message : 'Could not start card checkout.')
     }
   }
 
@@ -277,13 +154,13 @@ export default function CheckoutPage() {
     if (v) return setError(v)
     setSubmitting(true)
     try {
-      await recordOrder('Pay on confirmation')
-      setPaidTotal(total)
+      const data = await submitOrder('later')
+      setPaidTotal(data.total)
       clearCart()
       setDone(true)
       window.scrollTo(0, 0)
-    } catch {
-      setError('Your order didn\'t go through. Please try again, or email hubsbabydoll@gmail.com.')
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Your order didn\'t go through. Please try again, or email hubsbabydoll@gmail.com.')
     } finally {
       setSubmitting(false)
     }

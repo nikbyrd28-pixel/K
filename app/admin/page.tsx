@@ -115,7 +115,19 @@ export default function AdminPage() {
         body: JSON.stringify({ password: pw, action, ...extra }),
       })
       const data = await res.json()
+      if (res.status === 401 && pw.startsWith('hbs1.')) {
+        // Session expired or revoked: back to the sign-in screen.
+        localStorage.removeItem('hb_pw')
+        localStorage.removeItem('hb_user')
+        setAuthed(false)
+        setPw('')
+      }
       if (!res.ok) throw new Error(data?.error || 'Something went wrong.')
+      // The server swaps a password for a session token; keep only the token.
+      if (typeof data?.session === 'string') {
+        setPw(data.session)
+        localStorage.setItem('hb_pw', data.session)
+      }
       return data
     },
     [pw],
@@ -128,7 +140,7 @@ export default function AdminPage() {
     try {
       const data = await call('orders')
       rememberUser(data.user || null)
-      localStorage.setItem('hb_pw', pw)
+      // call() already stored the session token in place of the password.
       setAuthed(true)
     } catch (e2) {
       setErr(e2 instanceof Error ? e2.message : 'Could not sign in.')
