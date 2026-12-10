@@ -119,7 +119,7 @@ export default function QuizPage() {
                   addToCart({
                     id: `hb-${result.handle}-${size.size}`,
                     variantId: `hb-${result.handle}-v`,
-                    title: `${result.name} — ${size.size}`,
+                    title: `${result.name} (${size.size})`,
                     price: size.price,
                     quantity: 1,
                     image: result.image,

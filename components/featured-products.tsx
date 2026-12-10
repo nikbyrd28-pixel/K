@@ -1,52 +1,84 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
-import { Loader2 } from 'lucide-react'
 import { ProductCard } from '@/components/product-card'
 import { useProducts } from '@/hooks/use-products'
 
-export function FeaturedProducts() {
-  const { products, isLoading, error } = useProducts()
+/** Scents in the line. A product belongs to a scent when its name contains it. */
+const SCENTS = ['Bay Rum', 'Jasmine & Gardenia', 'Lavender Rose', 'Chocolate', 'Peppermint'] as const
 
-  // Show the full collection on the home page so every product is visible.
-  const featured = products.slice(0, 12)
+/** The two signature boxes get their own section on the home page. */
+const BOX_HANDLES = new Set(['seen-lavender-box', 'heard-bay-rum-box'])
+
+/**
+ * Product grid with a scent filter. Renders the built-in catalog straight away
+ * (use-products falls back to it), so shoppers never wait on a spinner.
+ */
+export function FeaturedProducts({
+  excludeBoxes = false,
+  heading = 'Shop by scent',
+  headingLevel = 'h2',
+}: {
+  excludeBoxes?: boolean
+  heading?: string
+  headingLevel?: 'h1' | 'h2'
+}) {
+  const { products } = useProducts()
+  const [scent, setScent] = useState<string | null>(null)
+  const Heading = headingLevel
+
+  const pool = excludeBoxes ? products.filter((p) => !BOX_HANDLES.has(p.handle)) : products
+  const shown = scent ? pool.filter((p) => p.title.toLowerCase().includes(scent.toLowerCase())) : pool
 
   return (
-    <section id="products" className="py-20 lg:py-28 bg-secondary">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-5 mb-14">
-          <div>
-            <span className="text-xs uppercase tracking-[0.3em] text-primary">The Collection</span>
-            <h2 className="font-serif text-4xl lg:text-6xl mt-4 leading-[1.05] text-balance">
-              Signature Body Care
-            </h2>
+    <section id="products" className="py-20 lg:py-28">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-xl">
+            <Heading className="text-4xl leading-[1.05] lg:text-5xl text-balance">{heading}</Heading>
+            <p className="mt-3 text-muted-foreground text-pretty">
+              Five scents, each in an oil, a butter or a wash.{' '}
+              <Link href="/quiz" className="font-medium text-foreground underline underline-offset-4">
+                Not sure which? Take the 30-second scent quiz.
+              </Link>
+            </p>
           </div>
-          <Link
-            href="/shop"
-            className="text-xs uppercase tracking-[0.2em] text-primary border-b border-primary/40 pb-1 hover:border-primary transition-colors self-start md:self-auto md:pb-2"
-          >
-            View all products
-          </Link>
         </div>
 
-        {isLoading && (
-          <div className="flex justify-center items-center py-16">
-            <Loader2 className="w-8 h-8 text-primary animate-spin" />
-          </div>
-        )}
+        <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Filter by scent">
+          {[null, ...SCENTS].map((s) => {
+            const active = scent === s
+            return (
+              <button
+                key={s ?? 'all'}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setScent(s)}
+                className={[
+                  'rounded-full border px-4 py-2 text-sm transition-colors',
+                  active ? 'border-foreground bg-foreground text-background' : 'border-input hover:border-foreground',
+                ].join(' ')}
+              >
+                {s ?? 'All scents'}
+              </button>
+            )
+          })}
+        </div>
 
-        {error && (
-          <div className="text-center py-16 text-muted-foreground">
-            <p>Unable to load products. Please try again later.</p>
-          </div>
-        )}
+        <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+          {shown.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
 
-        {!isLoading && !error && featured.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-14">
-            {featured.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+        {shown.length === 0 && (
+          <p className="mt-10 text-muted-foreground">
+            Nothing in this scent right now.{' '}
+            <button type="button" onClick={() => setScent(null)} className="font-medium text-foreground underline underline-offset-4">
+              Show all scents
+            </button>
+          </p>
         )}
       </div>
     </section>

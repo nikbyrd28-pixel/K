@@ -41,12 +41,12 @@ export function CartDrawer() {
       >
         {/* Header */}
         <div className="flex items-center justify-between px-6 h-20 border-b border-border">
-          <h2 className="font-serif text-2xl tracking-wide text-primary">
-            Your Cart{cartCount > 0 ? ` (${cartCount})` : ''}
+          <h2 className="text-2xl">
+            Your cart{cartCount > 0 ? ` (${cartCount})` : ''}
           </h2>
           <button
             onClick={closeCart}
-            className="text-foreground/70 hover:text-primary transition-colors"
+            className="flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
             aria-label="Close cart"
           >
             <X className="w-5 h-5" />
@@ -60,9 +60,9 @@ export function CartDrawer() {
             <p className="text-muted-foreground">Your cart is empty.</p>
             <Button
               onClick={closeCart}
-              className="rounded-none text-xs uppercase tracking-[0.18em] mt-2"
+              className="mt-2 h-11 rounded-md px-6 text-sm font-semibold"
             >
-              Explore the Collection
+              Keep shopping
             </Button>
           </div>
         ) : (
@@ -76,7 +76,7 @@ export function CartDrawer() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex justify-between gap-2">
-                    <h3 className="font-serif text-lg leading-snug truncate">{item.title}</h3>
+                    <h3 className="text-base leading-snug truncate">{item.title}</h3>
                     <button
                       onClick={() => removeFromCart(item.id)}
                       className="text-muted-foreground hover:text-primary transition-colors flex-shrink-0"
@@ -118,29 +118,26 @@ export function CartDrawer() {
         {cart.length > 0 && (
           <div className="border-t border-border px-6 py-6 flex flex-col gap-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
-                Estimated Total
-              </span>
-              <span className="font-serif text-2xl text-primary">${subtotal.toFixed(2)}</span>
+              <span className="text-sm text-muted-foreground">Subtotal</span>
+              <span className="font-heading text-2xl">${subtotal.toFixed(2)}</span>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              No card charged online — you&apos;ll add your details, then we confirm your total,
-              availability, and payment personally.
+              You&apos;ll add your details and choose how to pay on the next page.
             </p>
             <Link
               href="/checkout"
               onClick={closeCart}
-              className="w-full inline-flex items-center justify-center rounded-none bg-primary text-primary-foreground hover:bg-primary/90 text-xs uppercase tracking-[0.2em] h-12 font-medium transition-colors"
+              className="w-full inline-flex h-12 items-center justify-center rounded-md bg-foreground text-sm font-semibold text-background hover:opacity-90 active:scale-[0.98]"
             >
-              Proceed to Checkout
+              Check out
             </Link>
             <a
               href="https://www.instagram.com/hubs_babydoll"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full inline-flex items-center justify-center rounded-none border border-primary/40 text-foreground hover:bg-primary/10 text-xs uppercase tracking-[0.2em] h-12 transition-colors"
+              className="w-full inline-flex h-11 items-center justify-center text-sm font-medium underline underline-offset-4"
             >
-              Order on Instagram
+              Or order by message on Instagram
             </a>
           </div>
         )}
@@ -165,8 +162,8 @@ function CompleteYourOrder() {
 
   return (
     <div className="border-t border-border px-6 py-5">
-      <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground mb-4">
-        Complete your order
+      <p className="mb-3 text-sm font-medium">
+        Add to your order
       </p>
       <div className="flex flex-col gap-3">
         {suggestions.map(({ product, merch }) => {
@@ -180,20 +177,20 @@ function CompleteYourOrder() {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm leading-snug truncate">{merch.name}</p>
-                <p className="text-xs text-primary mt-0.5">${size.price.toFixed(2)}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">${size.price.toFixed(2)}</p>
               </div>
               <button
                 onClick={() =>
                   addToCart({
                     id: size.variantId ?? `${product.id}-${size.label}`,
                     variantId: size.variantId ?? product.variantId,
-                    title: `${merch.name} — ${size.label}`,
+                    title: `${merch.name} (${size.label})`,
                     price: size.price,
                     quantity: 1,
                     image: product.image,
                   })
                 }
-                className="flex-shrink-0 inline-flex items-center gap-1 border border-primary/40 text-primary hover:bg-primary/10 text-[11px] uppercase tracking-[0.14em] px-3 h-9 transition-colors"
+                className="flex-shrink-0 inline-flex h-11 items-center gap-1 rounded-md border border-input px-3 text-sm hover:border-foreground"
                 aria-label={`Add ${merch.name}`}
               >
                 <Plus className="w-3.5 h-3.5" /> Add

@@ -56,7 +56,7 @@ export const CATALOG: CatalogItem[] = [
     handle: 'heard-bay-rum-box',
     name: 'HEARD Bay Rum Box',
     description:
-      'For the man who carries a lot and rarely asks for anything in return. A curated Bay Rum grooming set — body oil, body butter, body bar, and soft-touch cloths — that says, "I see you. You deserve care, too."',
+      'For the man who carries a lot and rarely asks for anything in return. A Bay Rum grooming set (body oil, body butter, body bar and soft-touch cloths) that says, "I see you. You deserve care, too."',
     image: '/products/pro-heard-bay-rum-set.jpg',
     imageAlt: 'HEARD Bay Rum gift box set by Hubs & Babydoll',
     sizes: [{ size: 'Gift box', price: 85 }],
@@ -65,7 +65,7 @@ export const CATALOG: CatalogItem[] = [
     handle: 'seen-lavender-box',
     name: 'SEEN Lavender Box',
     description:
-      'For the woman who gives so much of herself. A soothing Lavender Rose set — oil, body butter, body wash — a gentle reminder to slow down, breathe, and pour a little love back in.',
+      'For the woman who gives so much of herself. A Lavender Rose set of body oil, body butter and body wash. A reminder to slow down, breathe, and pour a little love back in.',
     image: '/products/pro-seen-lavender-set.jpg',
     image2: '/products/pro-seen-lavender-portrait.jpg',
     imageAlt: 'SEEN Lavender Rose gift box set by Hubs & Babydoll',
@@ -75,7 +75,7 @@ export const CATALOG: CatalogItem[] = [
     handle: 'signature-body-box',
     name: 'Signature Body Box',
     description:
-      'Our full-experience gift box — hand-poured oil, whipped body butter, and body wash wrapped together in one keepsake box. A complete moment of care, ready to gift or keep.',
+      'Hand-poured oil, whipped body butter and body wash, packed together in one keepsake box. A complete moment of care, ready to gift or keep.',
     image: '/products/pro-brand-box.jpg',
     imageAlt: 'Signature Hubs & Babydoll gift box',
     sizes: [{ size: 'Gift box', price: 55, badge: 'Best Gift' }], // GUESS
@@ -185,7 +185,7 @@ export const CATALOG: CatalogItem[] = [
     handle: 'heard-bay-rum-beard-set',
     name: 'HEARD Bay Rum Beard Box',
     description:
-      'The complete Bay Rum beard grooming set — beard wash, beard oil, and beard balm — with Moroccan argan, jojoba, sweet almond, pumpkin seed, and castor oils, Vitamin E, and warm notes of Bay Rum.',
+      'The complete Bay Rum beard set: beard wash, beard oil and beard balm, made with Moroccan argan, jojoba, sweet almond, pumpkin seed, and castor oils, Vitamin E, and warm notes of Bay Rum.',
     image: '/products/pro-bay-rum-beard-set.jpg',
     imageAlt: 'HEARD Bay Rum beard care gift set by Hubs & Babydoll',
     sizes: [{ size: 'Full set', price: 45 }], // GUESS

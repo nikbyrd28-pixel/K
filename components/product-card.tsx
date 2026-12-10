@@ -3,8 +3,6 @@
 import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Leaf } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { useShoppingCart } from '@/components/shopping-cart-provider'
 import { getMerch } from '@/lib/merchandising'
 import type { Product } from '@/hooks/use-products'
@@ -22,7 +20,7 @@ export function ProductCard({ product }: { product: Product }) {
     addToCart({
       id: sel.variantId ?? `${product.id}-${sel.label}`,
       variantId: sel.variantId ?? product.variantId,
-      title: `${name} — ${sel.label}`,
+      title: `${name} (${sel.label})`,
       price: sel.price,
       quantity: 1,
       image: product.image,
@@ -30,10 +28,10 @@ export function ProductCard({ product }: { product: Product }) {
   }
 
   return (
-    <article className="group flex flex-col bg-background/55 border border-border/60 p-4 shadow-[0_24px_80px_rgba(0,0,0,0.18)] transition-all duration-500 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_28px_100px_rgba(0,0,0,0.28)]">
+    <article className="flex flex-col">
       <Link
         href={`/shop/${product.handle}`}
-        className="relative block aspect-square overflow-hidden bg-card border border-border/60 mb-5 shadow-md group-hover:shadow-lg transition-shadow duration-300"
+        className="group relative block aspect-square overflow-hidden rounded-md bg-pink-soft"
         aria-label={`View ${name}`}
       >
         {product.image ? (
@@ -41,76 +39,71 @@ export function ProductCard({ product }: { product: Product }) {
             src={product.image}
             alt={product.imageAlt || name}
             fill
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
           />
         ) : null}
-        {product.image ? (
-          <div
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/35 via-transparent to-background/10"
-            aria-hidden="true"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center">
-            <Leaf className="w-8 h-8 text-muted-foreground" />
-          </div>
-        )}
-        {badge && (
-          <span className="absolute top-3 left-3 bg-primary text-primary-foreground text-[10px] uppercase tracking-[0.18em] px-3 py-1.5 font-medium">
+        {badge && !allSoldOut && (
+          <span className="absolute top-3 left-3 rounded-full bg-satin px-3 py-1 text-xs font-medium text-ink">
             {badge}
           </span>
         )}
         {allSoldOut && (
-          <span className="absolute top-3 right-3 bg-foreground/85 text-background text-[10px] uppercase tracking-[0.18em] px-3 py-1.5 font-medium">
-            Sold Out
+          <span className="absolute top-3 left-3 rounded-full bg-ink px-3 py-1 text-xs font-medium text-satin">
+            Sold out
           </span>
         )}
       </Link>
 
-      <Link href={`/shop/${product.handle}`}>
-        <h3 className="font-serif text-xl lg:text-2xl leading-snug group-hover:text-primary transition-colors text-balance">
-          {name}
+      <div className="mt-4 flex items-baseline justify-between gap-3">
+        <h3 className="text-lg leading-snug text-balance">
+          <Link href={`/shop/${product.handle}`} className="hover:underline underline-offset-4">
+            {name}
+          </Link>
         </h3>
-      </Link>
-      <p className="text-sm text-muted-foreground mt-2 leading-relaxed text-pretty line-clamp-3 min-h-16">
+        {sel && !sel.soldOut && <span className="shrink-0 text-base font-semibold">${sel.price}</span>}
+      </div>
+      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground line-clamp-2 text-pretty">
         {description}
       </p>
 
       <div className="mt-auto pt-4">
-        <div className="flex flex-wrap gap-2">
-          {sizes.map((size, i) => {
-            const isSelected = i === selected
-            return (
-              <button
-                key={size.label}
-                type="button"
-                disabled={size.soldOut}
-                onClick={() => setSelected(i)}
-                className={[
-                  'flex flex-col items-start border px-3 py-2 transition-colors text-left',
-                  size.soldOut
-                    ? 'border-border text-muted-foreground/60 cursor-not-allowed line-through'
-                    : isSelected
-                      ? 'border-primary bg-primary/10 text-foreground'
-                      : 'border-border text-foreground hover:border-primary/50',
-                ].join(' ')}
-              >
-                <span className="text-[11px] uppercase tracking-[0.12em]">{size.label}</span>
-                <span className="font-serif text-lg text-primary leading-none mt-0.5">
-                  {size.soldOut ? 'Sold out' : `$${size.price}`}
-                </span>
-              </button>
-            )
-          })}
-        </div>
+        {sizes.length > 1 && (
+          <div className="mb-3 flex flex-wrap gap-2" role="radiogroup" aria-label={`${name} size`}>
+            {sizes.map((size, i) => {
+              const isSelected = i === selected
+              return (
+                <button
+                  key={size.label}
+                  type="button"
+                  role="radio"
+                  aria-checked={isSelected}
+                  disabled={size.soldOut}
+                  onClick={() => setSelected(i)}
+                  className={[
+                    'rounded-full border px-3 py-1 text-sm transition-colors',
+                    size.soldOut
+                      ? 'cursor-not-allowed border-border text-muted-foreground line-through'
+                      : isSelected
+                        ? 'border-foreground bg-foreground text-background'
+                        : 'border-input hover:border-foreground',
+                  ].join(' ')}
+                >
+                  {size.label} <span className="font-semibold">${size.price}</span>
+                </button>
+              )
+            })}
+          </div>
+        )}
 
-        <Button
+        <button
+          type="button"
           onClick={handleAdd}
           disabled={allSoldOut || !sel || sel.soldOut}
-          className="mt-5 w-full bg-primary text-primary-foreground hover:bg-primary/90 rounded-none text-xs uppercase tracking-[0.18em] h-12 disabled:opacity-50 shadow-lg shadow-primary/10 transition-all duration-200 hover:shadow-xl hover:shadow-primary/20 active:scale-[0.98]"
+          className="h-11 w-full rounded-md border border-foreground text-sm font-semibold transition-colors hover:bg-foreground hover:text-background active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-foreground"
         >
-          {allSoldOut ? 'Sold Out' : 'Add to Cart'}
-        </Button>
+          {allSoldOut ? 'Sold out' : 'Add to cart'}
+        </button>
       </div>
     </article>
   )
