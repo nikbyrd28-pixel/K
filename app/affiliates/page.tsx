@@ -4,9 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { Loader2, Check, Copy, Megaphone, DollarSign, Share2 } from 'lucide-react'
 
-const SUPA_URL = 'https://qgbjiqdwzgkjkmqyjsmc.supabase.co'
-const SUPA_KEY =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFnYmppcWR3emdramttcXlqc21jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNzc1NTEsImV4cCI6MjA5OTk1MzU1MX0.Naocw-B0B6Z7CLg197yxLezd58a6f5XoMLEiea5b0Ro'
+import { SUPA_URL, SUPA_KEY } from '@/lib/supabase'
 const CLIENT = 'hubsandbabydoll'
 
 /** Commission the affiliate earns on every order placed with their code. */
@@ -57,37 +55,11 @@ export default function AffiliatesPage() {
       if (!res.ok || !data.code) throw new Error('no code')
       setCode(data.code)
 
-      // Send the application through to the owner's dashboard as a lead so she
-      // can vet the partner and reach out. Fire-and-forget: a failure here must
-      // never cost the applicant their code.
-      fetch(`${SUPA_URL}/rest/v1/client_leads`, {
-        method: 'POST',
-        headers: {
-          apikey: SUPA_KEY,
-          Authorization: `Bearer ${SUPA_KEY}`,
-          'Content-Type': 'application/json',
-          Prefer: 'return=minimal',
-        },
-        body: JSON.stringify({
-          client: CLIENT,
-          kind: 'affiliate',
-          name: form.name.trim(),
-          email: form.email.trim(),
-          service: `Affiliate · code ${data.code}`,
-          message:
-            `NEW AFFILIATE — hubsandbabydoll.com\n\n` +
-            `Name: ${form.name.trim()}\n` +
-            `Email: ${form.email.trim()}\n` +
-            (form.social ? `Social: ${form.social.trim()}\n` : '') +
-            (form.audience ? `Audience: ${form.audience.trim()}\n` : '') +
-            `Code issued: ${data.code}\n` +
-            `Commission: ${COMMISSION_PERCENT}% per order`,
-        }),
-      }).catch(() => {})
+      // The server records the application for the owner's dashboard.
 
       setState('done')
     } catch {
-      setErrMsg('Something went wrong — please try again, or email hubsbabydoll@gmail.com.')
+      setErrMsg('Your application didn\'t go through. Please try again, or email hubsbabydoll@gmail.com.')
       setState('error')
     }
   }
@@ -116,7 +88,7 @@ export default function AffiliatesPage() {
           className="mx-auto w-full max-w-sm flex items-center justify-between border border-primary/40 px-5 h-14 hover:bg-primary/10 transition-colors"
         >
           <span className="font-serif text-2xl tracking-wider text-primary">{code}</span>
-          <span className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.15em] text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
             {copied ? (
               <>
                 <Check className="w-4 h-4 text-primary" /> Copied
@@ -130,10 +102,10 @@ export default function AffiliatesPage() {
         </button>
 
         <div className="mt-10 text-left mx-auto max-w-sm border border-border bg-card rounded-sm p-6">
-          <p className="text-xs uppercase tracking-[0.2em] text-primary mb-3">What happens next</p>
+          <p className="text-xs text-primary mb-3">What happens next</p>
           <ul className="text-sm text-muted-foreground leading-relaxed flex flex-col gap-2">
             <li>Share your code anywhere you talk to your people.</li>
-            <li>We track every order placed with it — no links to manage.</li>
+            <li>We track every order placed with it, so there are no links to manage.</li>
             <li>We reach out monthly to settle up what you&apos;ve earned.</li>
           </ul>
         </div>
@@ -141,7 +113,7 @@ export default function AffiliatesPage() {
         <div className="mt-10">
           <Link
             href="/shop"
-            className="inline-flex items-center justify-center bg-primary text-primary-foreground hover:bg-primary/90 rounded-none px-9 h-12 text-xs uppercase tracking-[0.2em] font-medium transition-colors"
+            className="inline-flex items-center justify-center bg-primary text-primary-foreground hover:bg-primary/90 rounded-md px-9 h-12 text-xs font-medium transition-colors"
           >
             Shop the collection
           </Link>
@@ -155,7 +127,7 @@ export default function AffiliatesPage() {
       <section className="bg-background max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 lg:pt-28 text-center">
         <div className="flex items-center justify-center gap-3 mb-5">
           <span className="h-px w-8 bg-primary/50" />
-          <span className="text-xs uppercase tracking-[0.3em] text-primary">Affiliates</span>
+          <span className="text-xs text-primary">Affiliates</span>
           <span className="h-px w-8 bg-primary/50" />
         </div>
         <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl leading-[1.1] mb-6 text-balance">
@@ -182,14 +154,14 @@ export default function AffiliatesPage() {
           <Terms
             icon={<Megaphone className="w-5 h-5" />}
             title="They save too"
-            body={`Your people get ${AUDIENCE_DISCOUNT}% off their order — so the code is worth using, not just worth posting.`}
+            body={`Your people get ${AUDIENCE_DISCOUNT}% off their order, so the code is worth using, not just worth posting.`}
           />
         </div>
       </section>
 
       <section className="max-w-md mx-auto px-4 sm:px-6 lg:px-8 pb-24 lg:pb-32">
         <form onSubmit={apply} className="border border-primary/30 bg-card rounded-sm p-6 flex flex-col gap-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-primary">Get your code</p>
+          <p className="text-xs text-primary">Get your code</p>
 
           <AffField label="Your name" value={form.name} onChange={set('name')} autoComplete="name" />
           <AffField label="Email" value={form.email} onChange={set('email')} type="email" autoComplete="email" />
@@ -199,7 +171,7 @@ export default function AffiliatesPage() {
           <button
             type="submit"
             disabled={state === 'loading'}
-            className="mt-2 inline-flex items-center justify-center bg-primary text-primary-foreground hover:bg-primary/90 rounded-none h-12 text-xs uppercase tracking-[0.2em] font-medium disabled:opacity-60 transition-colors"
+            className="mt-2 inline-flex items-center justify-center bg-primary text-primary-foreground hover:bg-primary/90 rounded-md h-12 text-xs font-medium disabled:opacity-60 transition-colors"
           >
             {state === 'loading' ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Get my code'}
           </button>
@@ -237,7 +209,7 @@ function AffField({
 }) {
   return (
     <label className="flex flex-col gap-2">
-      <span className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
+      <span className="text-xs text-muted-foreground">
         {label}
         {optional && <span className="text-muted-foreground/60"> · optional</span>}
       </span>
@@ -246,7 +218,7 @@ function AffField({
         value={value}
         onChange={onChange}
         autoComplete={autoComplete}
-        className="bg-input border border-border rounded-none px-3 h-11 text-sm text-foreground focus:outline-none focus:border-primary"
+        className="bg-input border border-border rounded-md px-3 h-11 text-sm text-foreground focus:outline-none focus:border-primary"
       />
     </label>
   )

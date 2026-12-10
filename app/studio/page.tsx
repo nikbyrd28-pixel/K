@@ -7,9 +7,7 @@ import {
   Copy, RefreshCw, Camera, Music2, StickyNote, CalendarClock, Scissors,
 } from 'lucide-react'
 
-const SUPA_URL = 'https://qgbjiqdwzgkjkmqyjsmc.supabase.co'
-const SUPA_KEY =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFnYmppcWR3emdramttcXlqc21jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNzc1NTEsImV4cCI6MjA5OTk1MzU1MX0.Naocw-B0B6Z7CLg197yxLezd58a6f5XoMLEiea5b0Ro'
+import { SUPA_URL, SUPA_KEY } from '@/lib/supabase'
 const FN = `${SUPA_URL}/functions/v1/hb-studio`
 
 type Stage = 'new' | 'editing' | 'ready' | 'scheduled' | 'posted'
@@ -45,10 +43,10 @@ const STAGES: { key: Stage; label: string }[] = [
 
 const STAGE_STYLE: Record<Stage, string> = {
   new: 'border-border text-muted-foreground',
-  editing: 'border-sky-500/60 text-sky-400',
+  editing: 'border-sky-500/60 text-sky-700 dark:text-sky-400',
   ready: 'border-primary/60 text-primary',
-  scheduled: 'border-amber-500/60 text-amber-400',
-  posted: 'border-emerald-500/60 text-emerald-400',
+  scheduled: 'border-amber-500/60 text-amber-700 dark:text-amber-400',
+  posted: 'border-emerald-500/60 text-emerald-700 dark:text-emerald-400',
 }
 
 export default function StudioPage() {
@@ -92,7 +90,16 @@ export default function StudioPage() {
         body: JSON.stringify({ password: pw, action, ...extra }),
       })
       const data = await res.json()
+      if (res.status === 401 && pw.startsWith('hbs1.')) {
+        localStorage.removeItem('hb_pw')
+        setAuthed(false)
+        setPw('')
+      }
       if (!res.ok) throw new Error(data?.error || 'Something went wrong.')
+      if (typeof data?.session === 'string') {
+        setPw(data.session)
+        localStorage.setItem('hb_pw', data.session)
+      }
       return data
     },
     [pw],
@@ -137,7 +144,12 @@ export default function StudioPage() {
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data?.error || 'Could not sign in.')
-      localStorage.setItem('hb_pw', pw)
+      // Keep the session token the server returns, never the password itself.
+      const token = typeof data.session === 'string' ? data.session : ''
+      if (token) {
+        localStorage.setItem('hb_pw', token)
+        setPw(token)
+      }
       setItems(data.content || [])
       if (data.user) setMe(data.user)
       setAuthed(true)
@@ -548,7 +560,7 @@ function StudioCard({
         </div>
 
         {!isEditor && item.status === 'scheduled' && item.scheduled_at && (
-          <p className="text-xs text-amber-400 flex items-center gap-1.5">
+          <p className="text-xs text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
             <CalendarClock className="w-3.5 h-3.5" /> {new Date(item.scheduled_at).toLocaleString()}
           </p>
         )}
@@ -565,7 +577,7 @@ function StudioCard({
         )}
         {item.editor_notes && (
           <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2 border-l-2 border-sky-500/40 pl-2">
-            <span className="text-sky-400/80">Editor:</span> {item.editor_notes}
+            <span className="text-sky-700 dark:text-sky-400/80">Editor:</span> {item.editor_notes}
           </p>
         )}
 

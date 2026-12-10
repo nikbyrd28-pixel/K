@@ -22,7 +22,7 @@ export function CollectionShowcase() {
 
         <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-24">
           <div className="max-w-lg">
-            <span className="text-xs uppercase tracking-[0.3em] text-primary">The Full Collection</span>
+            <span className="text-xs text-primary">The Full Collection</span>
             <h2 className="font-serif text-4xl lg:text-6xl leading-[1.04] mt-5 mb-6 text-balance">
               Every scent. Every detail. All handmade.
             </h2>
@@ -33,7 +33,7 @@ export function CollectionShowcase() {
             <Button
               size="lg"
               render={<Link href="/shop">Shop the collection</Link>}
-              className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-none px-9 h-12 text-xs uppercase tracking-[0.2em]"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-md px-9 h-12 text-xs"
             />
           </div>
         </div>

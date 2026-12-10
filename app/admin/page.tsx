@@ -11,9 +11,7 @@ import {
 } from 'lucide-react'
 import { mergeCatalog, type EffectiveItem, type ProductRow, type CatalogSize } from '@/lib/catalog'
 
-const SUPA_URL = 'https://qgbjiqdwzgkjkmqyjsmc.supabase.co'
-const SUPA_KEY =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFnYmppcWR3emdramttcXlqc21jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNzc1NTEsImV4cCI6MjA5OTk1MzU1MX0.Naocw-B0B6Z7CLg197yxLezd58a6f5XoMLEiea5b0Ro'
+import { SUPA_URL, SUPA_KEY } from '@/lib/supabase'
 const FN = `${SUPA_URL}/functions/v1/hb-admin`
 
 type EditItem = EffectiveItem & { _saving?: boolean; _new?: boolean }
@@ -117,7 +115,19 @@ export default function AdminPage() {
         body: JSON.stringify({ password: pw, action, ...extra }),
       })
       const data = await res.json()
+      if (res.status === 401 && pw.startsWith('hbs1.')) {
+        // Session expired or revoked: back to the sign-in screen.
+        localStorage.removeItem('hb_pw')
+        localStorage.removeItem('hb_user')
+        setAuthed(false)
+        setPw('')
+      }
       if (!res.ok) throw new Error(data?.error || 'Something went wrong.')
+      // The server swaps a password for a session token; keep only the token.
+      if (typeof data?.session === 'string') {
+        setPw(data.session)
+        localStorage.setItem('hb_pw', data.session)
+      }
       return data
     },
     [pw],
@@ -130,7 +140,7 @@ export default function AdminPage() {
     try {
       const data = await call('orders')
       rememberUser(data.user || null)
-      localStorage.setItem('hb_pw', pw)
+      // call() already stored the session token in place of the password.
       setAuthed(true)
     } catch (e2) {
       setErr(e2 instanceof Error ? e2.message : 'Could not sign in.')
@@ -313,7 +323,7 @@ type AnalyticsData = {
 
 function BounceGauge({ rate }: { rate: number }) {
   const pct = Math.round(rate * 100)
-  const color = pct < 40 ? 'text-emerald-400' : pct < 60 ? 'text-amber-400' : 'text-red-400'
+  const color = pct < 40 ? 'text-emerald-700 dark:text-emerald-400' : pct < 60 ? 'text-amber-700 dark:text-amber-400' : 'text-red-700 dark:text-red-400'
   const bg = pct < 40 ? 'bg-emerald-400/15' : pct < 60 ? 'bg-amber-400/15' : 'bg-red-400/15'
   const tip =
     pct < 40
@@ -428,7 +438,7 @@ function StatsTab({ call }: { call: (a: string, e?: Record<string, unknown>) => 
         <p className="text-xs uppercase tracking-[0.2em] text-primary mb-4">Fulfillment status</p>
         <div className="grid grid-cols-2 gap-4">
           <div className="flex items-center gap-3">
-            <Package className="w-5 h-5 text-amber-500" />
+            <Package className="w-5 h-5 text-amber-700 dark:text-amber-400" />
             <div>
               <p className="text-2xl font-serif">{stats!.pendingOrders}</p>
               <p className="text-xs text-muted-foreground">Awaiting shipment</p>
@@ -553,9 +563,9 @@ function customerStage(c: Customer): 'new' | 'loyal' | 'vip' {
 
 const STAGE_LABELS = { new: 'New customer', loyal: 'Regular', vip: 'VIP' }
 const STAGE_COLORS = {
-  new: 'bg-blue-500/15 text-blue-400',
+  new: 'bg-blue-500/15 text-blue-700 dark:text-blue-400',
   loyal: 'bg-primary/15 text-primary',
-  vip: 'bg-amber-500/15 text-amber-400',
+  vip: 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
 }
 
 function CustomersTab({ call }: { call: (a: string, e?: Record<string, unknown>) => Promise<any> }) {
@@ -622,7 +632,7 @@ function CustomersTab({ call }: { call: (a: string, e?: Record<string, unknown>)
 
       {/* Pipeline stage tip */}
       <div className="flex items-start gap-3 border border-border/50 rounded-sm bg-card/50 px-4 py-3">
-        <Star className="w-4 h-4 text-amber-400 mt-0.5 shrink-0" />
+        <Star className="w-4 h-4 text-amber-700 dark:text-amber-400 mt-0.5 shrink-0" />
         <p className="text-xs text-muted-foreground">
           <strong className="text-foreground">Pipeline stages</strong> are automatic — 1 order = New, 2–4 orders = Regular, 5+ = VIP.
           Email leads signed up but haven&apos;t ordered yet — perfect to convert with a welcome code.
@@ -1190,17 +1200,17 @@ function StatusBadge({ status }: { status?: string }) {
     </span>
   )
   if (s === 'delivered') return (
-    <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.12em] bg-emerald-500/15 text-emerald-500 px-2 py-0.5 rounded-full">
+    <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.12em] bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 px-2 py-0.5 rounded-full">
       <CheckCircle2 className="w-3 h-3" /> Delivered
     </span>
   )
   if (s === 'packed') return (
-    <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.12em] bg-amber-500/15 text-amber-500 px-2 py-0.5 rounded-full">
+    <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.12em] bg-amber-500/15 text-amber-700 dark:text-amber-400 px-2 py-0.5 rounded-full">
       <Package className="w-3 h-3" /> Packed
     </span>
   )
   if (s === 'pickup_ready') return (
-    <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.12em] bg-blue-500/15 text-blue-500 px-2 py-0.5 rounded-full">
+    <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.12em] bg-blue-500/15 text-blue-700 dark:text-blue-400 px-2 py-0.5 rounded-full">
       <Package className="w-3 h-3" /> Ready
     </span>
   )
@@ -1352,7 +1362,7 @@ function ProductsTab({ call }: { call: (a: string, e?: Record<string, unknown>) 
             <Plus className="w-4 h-4" /> Add product
           </button>
           {lowStockCount > 0 && (
-            <span className="inline-flex items-center gap-1.5 text-xs text-amber-500 border border-amber-500/30 px-3 h-11 bg-amber-500/5">
+            <span className="inline-flex items-center gap-1.5 text-xs text-amber-700 dark:text-amber-400 border border-amber-500/30 px-3 h-11 bg-amber-500/5">
               <AlertTriangle className="w-3.5 h-3.5" /> {lowStockCount} size{lowStockCount === 1 ? '' : 's'} low on stock
             </span>
           )}
@@ -1449,7 +1459,7 @@ function ProductsTab({ call }: { call: (a: string, e?: Record<string, unknown>) 
                             className={`bg-input border rounded-none px-2 h-10 text-sm w-full focus:outline-none focus:border-primary ${lowStock ? 'border-amber-500/60' : 'border-border'}`}
                           />
                           {lowStock && (
-                            <AlertTriangle className="w-3 h-3 text-amber-500 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <AlertTriangle className="w-3 h-3 text-amber-700 dark:text-amber-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
                           )}
                         </div>
                         <label className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.1em] text-muted-foreground">

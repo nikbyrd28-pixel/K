@@ -10,18 +10,8 @@ import { NewsletterSignup } from '@/components/newsletter-signup'
 
 // Orders are captured into TB Command (the shared Supabase backend) so they
 // appear in the owner's dashboard. This anon key is a public, insert-only key.
-const SUPA_URL = 'https://qgbjiqdwzgkjkmqyjsmc.supabase.co'
-const SUPA_KEY =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFnYmppcWR3emdramttcXlqc21jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNzc1NTEsImV4cCI6MjA5OTk1MzU1MX0.Naocw-B0B6Z7CLg197yxLezd58a6f5XoMLEiea5b0Ro'
-const CLIENT = 'hubsandbabydoll'
-const OPTIN_FN = `${SUPA_URL}/functions/v1/hb-optin`
-
-// A2P-required disclosure — exact wording stored in DB for carrier audit trail
-const SMS_DISCLOSURE =
-  'By providing your phone number and checking this box, you agree to receive recurring ' +
-  'automated marketing text messages from Hubs & Babydoll at the number provided. ' +
-  'Msg & data rates may apply. Consent is not a condition of purchase. ' +
-  'Text STOP to cancel, HELP for help. Message frequency varies.'
+import { SUPA_URL, SUPA_KEY } from '@/lib/supabase'
+// SMS consent wording lives in supabase/functions/hb-order (must match the checkbox text below).
 
 // Payment handles — fill these in to turn on one-tap payment at checkout.
 // (Leave blank and customers are told you'll send a payment request.)
@@ -54,14 +44,10 @@ export default function CheckoutPage() {
   const [codeMsg, setCodeMsg] = useState<string | null>(null)
   const [checking, setChecking] = useState(false)
 
-  const shipping = 12
+  // Estimate only: the server (hb-order) prices the order and its total is final.
+  const shipping = form.method === 'Ship to me' ? 12 : 0
   const total = Math.max(0, Math.round((subtotal - discount + shipping) * 100) / 100)
   const appliedCode = discount > 0 ? code.toUpperCase() : ''
-  // Payment amounts are scaled so the charged total matches the discounted total.
-  const payItems = () => {
-    const factor = subtotal > 0 ? total / subtotal : 1
-    return cart.map((i) => ({ name: i.title, amount: Math.round(i.price * factor * 100) / 100, quantity: i.quantity }))
-  }
 
   const applyCode = async () => {
     const c = code.trim()
@@ -86,7 +72,7 @@ export default function CheckoutPage() {
         setCodeMsg(data.message || 'That code isn’t valid.')
       }
     } catch {
-      setCodeMsg('Could not check that code — please try again.')
+      setCodeMsg('We couldn\'t check that code. Please try again.')
     } finally {
       setChecking(false)
     }
@@ -95,7 +81,7 @@ export default function CheckoutPage() {
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }))
 
-  // Returning from Stripe hosted checkout (success_url = /checkout?paid=1).
+  // Returning from Square checkout (redirect_url = /checkout?paid=1).
   useEffect(() => {
     if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('paid') === '1') {
       clearCart()
@@ -113,162 +99,51 @@ export default function CheckoutPage() {
     return null
   }
 
-  const recordOrder = async (payLabel: string) => {
-    const items = cart.map((i) => `- ${i.title} x ${i.quantity}  ($${(i.price * i.quantity).toFixed(2)})`).join('\n')
-    const ship =
-      form.method === 'Ship to me'
-        ? `${form.address}${form.address2 ? ', ' + form.address2 : ''}, ${form.city}, ${form.state} ${form.zip}`
-        : form.method
-    const message =
-      `NEW ORDER — hubsandbabydoll.com\n\n${items}\n\nSubtotal: $${subtotal.toFixed(2)}\n` +
-      (shipping > 0 ? `Shipping: $${shipping.toFixed(2)}\n` : '') +
-      (appliedCode ? `Code ${appliedCode}: -$${discount.toFixed(2)}\n` : '') +
-      `Total: $${total.toFixed(2)}\n` +
-      `Payment: ${payLabel}\nFulfillment: ${form.method}\n` +
-      (form.method === 'Ship to me' ? `Ship to: ${ship}\n` : '') +
-      (isGift ? `🎁 GIFT${giftMessage ? ` — message: "${giftMessage}"` : ''}\n` : '') +
-      (form.notes ? `Notes: ${form.notes}\n` : '')
-    const res = await fetch(`${SUPA_URL}/rest/v1/client_leads`, {
-      method: 'POST',
-      headers: {
-        apikey: SUPA_KEY,
-        Authorization: `Bearer ${SUPA_KEY}`,
-        'Content-Type': 'application/json',
-        Prefer: 'return=minimal',
-      },
-      body: JSON.stringify({
-        client: CLIENT,
-        kind: 'order',
-        name: form.name.trim(),
-        phone: form.phone.trim(),
-        email: form.email.trim(),
-        service: `Order · ${cartCount} item${cartCount > 1 ? 's' : ''} · $${total.toFixed(2)}${appliedCode ? ` · ${appliedCode}` : ''} · ${payLabel}`,
-        pickup: ship,
-        message,
-      }),
-    })
-    if (!res.ok) throw new Error('http ' + res.status)
-
-    // Count the code redemption (best-effort; never blocks the order).
-    if (appliedCode) {
-      fetch(`${SUPA_URL}/functions/v1/hb-discount`, {
-        method: 'POST',
-        headers: { apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'redeem', code: appliedCode }),
-      }).catch(() => {})
-    }
-
-    // Record marketing opt-in consent (fire-and-forget — never blocks the order)
-    if (emailOptIn || smsOptIn) {
-      fetch(OPTIN_FN, {
-        method: 'POST',
-        headers: { apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: form.email.trim() || null,
-          phone: smsOptIn ? form.phone.trim() : null,
-          email_opt_in: emailOptIn && !!form.email.trim(),
-          sms_opt_in: smsOptIn && !!form.phone.trim(),
-          sms_consent_disclosure: smsOptIn && form.phone.trim() ? SMS_DISCLOSURE : null,
-          source: 'checkout_form',
-        }),
-      }).catch(() => {})
-    }
-
-    // Fire an email alert to the owner (turns on once RESEND_API_KEY is set;
-    // no-ops otherwise). Fire-and-forget — never blocks or fails the order.
-    fetch(`${SUPA_URL}/functions/v1/hb-notify`, {
+  // One secure call: the server re-prices the cart, applies the code, records
+  // the order, alerts the owner and (for card) returns the Square checkout URL.
+  const submitOrder = async (pay: 'square' | 'later') => {
+    const res = await fetch(`${SUPA_URL}/functions/v1/hb-order`, {
       method: 'POST',
       headers: { apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        name: form.name.trim(),
-        phone: form.phone.trim(),
-        email: form.email.trim(),
-        total: total.toFixed(2),
+        items: cart.map((i) => ({ id: i.id, quantity: i.quantity })),
+        code: appliedCode || undefined,
+        customer: { name: form.name.trim(), email: form.email.trim(), phone: form.phone.trim() },
         method: form.method,
-        ship,
-        payment: payLabel + (appliedCode ? ` · code ${appliedCode}` : ''),
-        items: cart.map((i) => ({ name: i.title, quantity: i.quantity, amount: (i.price * i.quantity).toFixed(2) })),
+        address:
+          form.method === 'Ship to me'
+            ? {
+                line1: form.address.trim(),
+                line2: form.address2.trim(),
+                city: form.city.trim(),
+                state: form.state.trim(),
+                zip: form.zip.trim(),
+              }
+            : null,
+        notes: form.notes.trim(),
+        gift: { isGift, message: giftMessage.trim() },
+        optin: { email: emailOptIn, sms: smsOptIn },
+        pay,
       }),
-    }).catch(() => {})
+    })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok || !data.ok) throw new Error(data.error || 'Your order didn\'t go through. Please try again.')
+    return data as { ok: true; total: number; url?: string }
   }
 
-  // Pay now with a card via Stripe hosted checkout.
-  const payByCard = async () => {
-    setError(null)
-    const v = validate()
-    if (v) return setError(v)
-    setSubmitting(true)
-    try {
-      await recordOrder('Card (pending)')
-      const res = await fetch(`${SUPA_URL}/functions/v1/hb-checkout`, {
-        method: 'POST',
-        headers: { apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: form.name.trim(),
-          email: form.email.trim(),
-          phone: form.phone.trim(),
-          items: payItems(),
-          // Hand Square the address they already typed here so its checkout
-          // pre-fills instead of asking for the same thing a second time.
-          method: form.method,
-          address:
-            form.method === 'Ship to me'
-              ? {
-                  line1: form.address.trim(),
-                  line2: form.address2.trim(),
-                  city: form.city.trim(),
-                  state: form.state.trim(),
-                  zip: form.zip.trim(),
-                }
-              : null,
-        }),
-      })
-      const data = await res.json()
-      if (!res.ok || !data.url) throw new Error(data.error || 'Could not start card checkout.')
-      window.location.href = data.url
-    } catch (e) {
-      setSubmitting(false)
-      setError(e instanceof Error ? e.message : 'Could not start card checkout.')
-    }
-  }
-
-  // Pay now with a card via Square hosted checkout.
+  // Pay now with a card on Square's secure checkout page.
   const payBySquare = async () => {
     setError(null)
     const v = validate()
     if (v) return setError(v)
     setSubmitting(true)
     try {
-      await recordOrder('Square (pending)')
-      const res = await fetch(`${SUPA_URL}/functions/v1/hb-square-checkout`, {
-        method: 'POST',
-        headers: { apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: form.name.trim(),
-          email: form.email.trim(),
-          phone: form.phone.trim(),
-          items: payItems(),
-          // Hand Square the address they already typed here so its checkout
-          // pre-fills instead of asking for the same thing a second time.
-          method: form.method,
-          address:
-            form.method === 'Ship to me'
-              ? {
-                  line1: form.address.trim(),
-                  line2: form.address2.trim(),
-                  city: form.city.trim(),
-                  state: form.state.trim(),
-                  zip: form.zip.trim(),
-                }
-              : null,
-        }),
-      })
-      const data = await res.json()
-      if (!res.ok || !data.url) throw new Error(data.error || 'Could not start Square checkout.')
+      const data = await submitOrder('square')
+      if (!data.url) throw new Error('Card payment isn\'t available right now. Choose pay later instead.')
       window.location.href = data.url
     } catch (e) {
       setSubmitting(false)
-      setError(e instanceof Error ? e.message : 'Could not start Square checkout.')
+      setError(e instanceof Error ? e.message : 'Could not start card checkout.')
     }
   }
 
@@ -279,13 +154,13 @@ export default function CheckoutPage() {
     if (v) return setError(v)
     setSubmitting(true)
     try {
-      await recordOrder('Pay on confirmation')
-      setPaidTotal(total)
+      const data = await submitOrder('later')
+      setPaidTotal(data.total)
       clearCart()
       setDone(true)
       window.scrollTo(0, 0)
-    } catch {
-      setError('Could not place your order — please try again, or email hubsbabydoll@gmail.com.')
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Your order didn\'t go through. Please try again, or email hubsbabydoll@gmail.com.')
     } finally {
       setSubmitting(false)
     }
@@ -310,7 +185,7 @@ export default function CheckoutPage() {
         </div>
         <h1 className="font-serif text-4xl lg:text-5xl mb-5 text-balance">Order received</h1>
         <p className="text-muted-foreground leading-relaxed mb-8 text-pretty">
-          Thank you{form.name ? `, ${form.name.split(' ')[0]}` : ''} — your order is in. {confirmationNote}
+          Thank you{form.name ? `, ${form.name.split(' ')[0]}` : ''}. Your order is in. {confirmationNote}
         </p>
 
         <NewsletterSignup defaultEmail={form.email} />
@@ -318,13 +193,13 @@ export default function CheckoutPage() {
         <div className="mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-4">
           <Link
             href="/shop"
-            className="inline-flex items-center justify-center bg-primary text-primary-foreground hover:bg-primary/90 rounded-none px-9 h-12 text-xs uppercase tracking-[0.2em] font-medium transition-colors"
+            className="inline-flex items-center justify-center bg-primary text-primary-foreground hover:bg-primary/90 rounded-md px-9 h-12 text-xs font-medium transition-colors"
           >
             Shop more
           </Link>
           <Link
             href="/affiliates"
-            className="inline-flex items-center justify-center rounded-none px-9 h-12 text-xs uppercase tracking-[0.2em] font-medium border border-primary/40 text-foreground hover:bg-primary/10 transition-colors"
+            className="inline-flex items-center justify-center rounded-md px-9 h-12 text-xs font-medium border border-primary/40 text-foreground hover:bg-primary/10 transition-colors"
           >
             Earn with us
           </Link>
@@ -337,14 +212,14 @@ export default function CheckoutPage() {
     <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16">
       <Link
         href="/shop"
-        className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.2em] text-muted-foreground hover:text-primary transition-colors mb-8"
+        className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors mb-8"
       >
         <ChevronLeft className="w-4 h-4" /> Back to Shop
       </Link>
 
       <h1 className="font-serif text-4xl lg:text-5xl mb-3 text-balance">Checkout</h1>
       <p className="text-muted-foreground mb-10 text-pretty max-w-xl">
-        Place your order and we&apos;ll confirm your total, availability, and payment personally — handmade,
+        Place your order and we&apos;ll confirm your total, availability, and payment personally. Handmade,
         never rushed.
       </p>
 
@@ -353,7 +228,7 @@ export default function CheckoutPage() {
           <p className="text-muted-foreground mb-6">Your cart is empty.</p>
           <Button
             render={<Link href="/shop">Explore the collection</Link>}
-            className="rounded-none text-xs uppercase tracking-[0.2em]"
+            className="rounded-md text-xs"
           />
         </div>
       ) : (
@@ -361,7 +236,7 @@ export default function CheckoutPage() {
           {/* Form */}
           <div className="flex flex-col gap-8">
             <fieldset className="flex flex-col gap-4">
-              <legend className="text-xs uppercase tracking-[0.2em] text-primary mb-3">Your details</legend>
+              <legend className="text-xs text-primary mb-3">Your details</legend>
               <Field label="Full name" value={form.name} onChange={set('name')} autoComplete="name" />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Field label="Phone" value={form.phone} onChange={set('phone')} type="tel" autoComplete="tel" />
@@ -370,13 +245,13 @@ export default function CheckoutPage() {
             </fieldset>
 
             <fieldset className="flex flex-col gap-4">
-              <legend className="text-xs uppercase tracking-[0.2em] text-primary mb-3">Delivery</legend>
+              <legend className="text-xs text-primary mb-3">Delivery</legend>
               <label className="flex flex-col gap-2">
-                <span className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">How would you like it?</span>
+                <span className="text-sm text-muted-foreground">How would you like it?</span>
                 <select
                   value={form.method}
                   onChange={set('method')}
-                  className="bg-input border border-border rounded-none px-4 h-12 text-foreground focus:outline-none focus:border-primary"
+                  className="bg-input border border-border rounded-md px-4 h-12 text-foreground focus:outline-none focus:border-primary"
                 >
                   <option>Ship to me</option>
                   <option>Local pickup</option>
@@ -398,12 +273,12 @@ export default function CheckoutPage() {
               )}
 
               <label className="flex flex-col gap-2">
-                <span className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">Order notes (optional)</span>
+                <span className="text-sm text-muted-foreground">Order notes (optional)</span>
                 <textarea
                   value={form.notes}
                   onChange={set('notes')}
                   rows={3}
-                  className="bg-input border border-border rounded-none px-4 py-3 text-foreground focus:outline-none focus:border-primary resize-y"
+                  className="bg-input border border-border rounded-md px-4 py-3 text-foreground focus:outline-none focus:border-primary resize-y"
                   placeholder="Scent swaps, delivery timing…"
                 />
               </label>
@@ -424,8 +299,8 @@ export default function CheckoutPage() {
                     onChange={(e) => setGiftMessage(e.target.value)}
                     rows={2}
                     maxLength={300}
-                    className="mt-3 w-full bg-input border border-border rounded-none px-4 py-3 text-foreground focus:outline-none focus:border-primary resize-y"
-                    placeholder="Add a gift message — we'll write it on a card…"
+                    className="mt-3 w-full bg-input border border-border rounded-md px-4 py-3 text-foreground focus:outline-none focus:border-primary resize-y"
+                    placeholder="Add a gift message and we'll write it on a card"
                   />
                 )}
               </div>
@@ -433,7 +308,7 @@ export default function CheckoutPage() {
 
             {/* Marketing opt-in — both unchecked by default, consent not required for purchase */}
             <div className="border border-border rounded-sm p-4 flex flex-col gap-3">
-              <p className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">Stay updated (optional)</p>
+              <p className="text-sm text-muted-foreground">Stay updated (optional)</p>
               <label className="flex items-start gap-3 cursor-pointer">
                 <input
                   type="checkbox"
@@ -469,7 +344,7 @@ export default function CheckoutPage() {
               <Button
                 onClick={payBySquare}
                 disabled={submitting}
-                className="w-full rounded-none bg-primary text-primary-foreground hover:bg-primary/90 text-xs uppercase tracking-[0.2em] h-13 disabled:opacity-60"
+                className="w-full rounded-md bg-primary text-primary-foreground hover:bg-primary/90 text-xs h-13 disabled:opacity-60"
               >
                 {submitting ? (
                   <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Starting secure checkout…</span>
@@ -481,7 +356,7 @@ export default function CheckoutPage() {
                 type="button"
                 onClick={placeOrder}
                 disabled={submitting}
-                className="w-full rounded-none text-muted-foreground hover:text-primary text-xs uppercase tracking-[0.2em] h-11 transition-colors disabled:opacity-60"
+                className="w-full rounded-md text-muted-foreground hover:text-primary text-xs h-11 transition-colors disabled:opacity-60"
               >
                 Pay in Person
               </button>
@@ -493,7 +368,7 @@ export default function CheckoutPage() {
 
           {/* Summary */}
           <aside className="border border-border rounded-sm p-6 bg-card lg:sticky lg:top-24">
-            <h2 className="text-xs uppercase tracking-[0.2em] text-primary mb-5">Your order</h2>
+            <h2 className="text-xs text-primary mb-5">Your order</h2>
             <div className="flex flex-col gap-4">
               {cart.map((item) => (
                 <div key={item.id} className="flex gap-3">
@@ -518,7 +393,7 @@ export default function CheckoutPage() {
                   <span className="text-sm text-primary">Code {appliedCode} · {codeLabel}</span>
                   <button
                     onClick={() => { setDiscount(0); setCode(''); setCodeLabel(''); setCodeMsg(null) }}
-                    className="text-xs uppercase tracking-[0.15em] text-muted-foreground hover:text-primary"
+                    className="text-xs text-muted-foreground hover:text-primary"
                   >
                     Remove
                   </button>
@@ -531,12 +406,12 @@ export default function CheckoutPage() {
                       onChange={(e) => setCode(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), applyCode())}
                       placeholder="Reward or referral code"
-                      className="flex-1 bg-input border border-border rounded-none px-3 h-11 text-sm text-foreground focus:outline-none focus:border-primary uppercase"
+                      className="flex-1 bg-input border border-border rounded-md px-3 h-11 text-sm text-foreground focus:outline-none focus:border-primary"
                     />
                     <button
                       onClick={applyCode}
                       disabled={checking || !code.trim()}
-                      className="rounded-none border border-primary/40 text-primary hover:bg-primary/10 text-xs uppercase tracking-[0.15em] px-4 h-11 disabled:opacity-50"
+                      className="rounded-md border border-primary/40 text-primary hover:bg-primary/10 text-xs px-4 h-11 disabled:opacity-50"
                     >
                       {checking ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Apply'}
                     </button>
@@ -564,7 +439,7 @@ export default function CheckoutPage() {
                 </div>
               )}
               <div className="flex items-center justify-between pt-2">
-                <span className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Estimated total</span>
+                <span className="text-xs text-muted-foreground">Estimated total</span>
                 <span className="font-serif text-2xl text-primary">${total.toFixed(2)}</span>
               </div>
             </div>
@@ -587,7 +462,7 @@ function Field({
 }) {
   return (
     <label className="flex flex-col gap-2">
-      <span className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+      <span className="text-sm text-muted-foreground">
         {label}{optional && <span className="text-foreground/30"> (optional)</span>}
       </span>
       <input
@@ -595,7 +470,7 @@ function Field({
         value={value}
         onChange={onChange}
         autoComplete={autoComplete}
-        className="bg-input border border-border rounded-none px-4 h-12 text-foreground focus:outline-none focus:border-primary"
+        className="bg-input border border-border rounded-md px-4 h-12 text-foreground focus:outline-none focus:border-primary"
       />
     </label>
   )
@@ -615,7 +490,7 @@ function PaymentBox({ total }: { total: number }) {
   return (
     <div className="mx-auto max-w-sm border border-primary/30 bg-card rounded-sm p-6 text-left">
       <div className="flex items-center justify-between mb-5">
-        <span className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Amount due</span>
+        <span className="text-xs text-muted-foreground">Amount due</span>
         <span className="font-serif text-3xl text-primary">${amt}</span>
       </div>
       {methods.length > 0 ? (
@@ -626,18 +501,18 @@ function PaymentBox({ total }: { total: number }) {
               href={m.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center rounded-none bg-primary text-primary-foreground hover:bg-primary/90 text-xs uppercase tracking-[0.2em] h-12 font-medium transition-colors"
+              className="inline-flex items-center justify-center rounded-md bg-primary text-primary-foreground hover:bg-primary/90 text-xs h-12 font-medium transition-colors"
             >
               Pay with {m.name}
             </a>
           ))}
-          <p className="text-[11px] text-muted-foreground mt-1 text-center">
-            Opens the app with your total filled in — every order is confirmed by hand.
+          <p className="text-sm text-muted-foreground mt-1 text-center">
+            Opens the app with your total filled in. Every order is confirmed by hand.
           </p>
         </div>
       ) : (
         <p className="text-sm text-muted-foreground">
-          We&apos;ll send you a quick payment request to finish up — thank you for your patience.
+          We&apos;ll send you a quick payment request to finish up. Thank you for your patience.
         </p>
       )}
     </div>

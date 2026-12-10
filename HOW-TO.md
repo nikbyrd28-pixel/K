@@ -9,10 +9,10 @@ Everything you need to run the shop yourself — no coding, no helper needed.
 Go to **yoursite.com/admin** and sign in with your own password. There are
 **separate logins** so every edit is labeled with who made it:
 
-- **Owner** — password to start: **HubsBabydoll2025**
-- **Nik (helper)** — password to start: **NikBabydoll2025**
+- **Owner** and **Nik (helper)** each have their own login. Starting passwords are
+  given privately, never written in this file. Change yours on first sign-in.
 
-*(Please change these once you're set up — see "Team logins" below.)*
+*(Please change yours once you're set up — see "Team logins" below.)*
 
 ### Team logins (Owner only)
 In the **Team** tab you can add a login for anyone, reset a password, or remove
