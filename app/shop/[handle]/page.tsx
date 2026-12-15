@@ -15,7 +15,7 @@ import { getMerch } from '@/lib/merchandising'
 export default function ProductDetailPage() {
   const params = useParams<{ handle: string }>()
   const handle = params?.handle
-  const { products, isLoading, error } = useProducts()
+  const { products, isLoading } = useProducts()
   const { addToCart, openCart } = useShoppingCart()
   const [added, setAdded] = useState(false)
 
@@ -37,7 +37,8 @@ export default function ProductDetailPage() {
     )
   }
 
-  if (error || !product || !merch) {
+  // If saved edits can't load, the built-in catalog still has the product.
+  if (!product || !merch) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-32 text-center">
         <h1 className="text-3xl mb-4">We can&apos;t find that product</h1>
@@ -99,7 +100,7 @@ export default function ProductDetailPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd).replace(/</g, '\\u003c') }}
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
         <Link

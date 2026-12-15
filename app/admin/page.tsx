@@ -80,7 +80,10 @@ export default function AdminPage() {
 
   useEffect(() => {
     if (typeof window === 'undefined') return
-    const saved = localStorage.getItem('hb_pw')
+    // The password lives only for this browser tab (sessionStorage), never on
+    // the device permanently. Clear any copy an older version left behind.
+    localStorage.removeItem('hb_pw')
+    const saved = sessionStorage.getItem('hb_pw')
     if (saved) {
       setPw(saved)
       setAuthed(true)
@@ -130,7 +133,7 @@ export default function AdminPage() {
     try {
       const data = await call('orders')
       rememberUser(data.user || null)
-      localStorage.setItem('hb_pw', pw)
+      sessionStorage.setItem('hb_pw', pw)
       setAuthed(true)
     } catch (e2) {
       setErr(e2 instanceof Error ? e2.message : 'Could not sign in.')
@@ -140,6 +143,7 @@ export default function AdminPage() {
   }
 
   const signOut = () => {
+    sessionStorage.removeItem('hb_pw')
     localStorage.removeItem('hb_pw')
     localStorage.removeItem('hb_user')
     setPw('')
