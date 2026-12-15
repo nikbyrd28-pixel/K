@@ -33,7 +33,7 @@ export async function POST(req: Request) {
 
   let order
   try {
-    order = priceOrder(body.items, body.method, body.code)
+    order = await priceOrder(body.items, body.method, body.code)
   } catch (e) {
     if (e instanceof PricingError) return NextResponse.json({ error: e.message }, { status: 400 })
     throw e

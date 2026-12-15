@@ -6,10 +6,14 @@ import { Loader2, Check, Bell } from 'lucide-react'
 export function NewsletterSignup({ defaultEmail = '' }: { defaultEmail?: string }) {
   const [email, setEmail] = useState(defaultEmail)
   const [state, setState] = useState<'idle' | 'loading' | 'done' | 'error'>('idle')
+  const [errMsg, setErrMsg] = useState('Please enter a valid email.')
 
   const subscribe = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!/^\S+@\S+\.\S+$/.test(email)) return setState('error')
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+      setErrMsg('Please enter a valid email.')
+      return setState('error')
+    }
     setState('loading')
     try {
       const res = await fetch('/api/signup', {
@@ -20,6 +24,7 @@ export function NewsletterSignup({ defaultEmail = '' }: { defaultEmail?: string 
       if (!res.ok) throw new Error()
       setState('done')
     } catch {
+      setErrMsg('We couldn\u2019t add you just now. Please try again later.')
       setState('error')
     }
   }
@@ -63,7 +68,7 @@ export function NewsletterSignup({ defaultEmail = '' }: { defaultEmail?: string 
               {state === 'loading' ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Subscribe'}
             </button>
           </div>
-          {state === 'error' && <p className="text-xs text-destructive mt-2">Please enter a valid email.</p>}
+          {state === 'error' && <p className="text-xs text-destructive mt-2">{errMsg}</p>}
         </form>
       )}
     </div>

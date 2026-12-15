@@ -1,3 +1,4 @@
+import useSWR from 'swr'
 import { mergeCatalog, type ProductRow, type CatalogSize } from '@/lib/catalog'
 
 export interface Product {
@@ -25,12 +26,32 @@ export interface ProductVariant {
   selectedOptions: Array<{ name: string; value: string }>
 }
 
-// Products come straight from lib/catalog.ts: the one file to edit for
-// prices, wording, sizes, photos, and sold-out flags. Nothing to load, so the
-// shop never waits on a backend.
+export type ShopSettings = { shippingFlat: number; shippingNote: string }
+export const DEFAULT_SHOP_SETTINGS: ShopSettings = { shippingFlat: 12, shippingNote: 'Ships in 2-3 business days.' }
+type CatalogResponse = { products: ProductRow[]; settings: ShopSettings }
+
+// The owner's live edits (prices, wording, photos, sold out, hidden, new
+// products, shipping) come from /api/catalog, layered over lib/catalog.ts.
+// If that can't load, the built-in list shows and SWR keeps retrying.
+const fetcher = (url: string) =>
+  fetch(url, { signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(8000) : undefined }).then((res) => {
+    if (!res.ok) throw new Error(`catalog ${res.status}`)
+    return res.json() as Promise<CatalogResponse>
+  })
+
+const useCatalog = () => useSWR<CatalogResponse>('/api/catalog', fetcher, { revalidateOnFocus: false })
+
+/** Shipping price and note the owner set. */
+export function useShopSettings(): ShopSettings {
+  const { data } = useCatalog()
+  return data?.settings ?? DEFAULT_SHOP_SETTINGS
+}
+
 export function useProducts() {
-  const rows: ProductRow[] = []
-  const isLoading = false
+  const { data, error } = useCatalog()
+  const rows = Array.isArray(data?.products) ? data!.products : []
+  // Add-to-cart waits for saved edits so hidden items and old prices are never sold.
+  const isLoading = !data && !error
 
   const products: Product[] = mergeCatalog(rows)
     .filter((item) => item.active !== false)
@@ -48,5 +69,5 @@ export function useProducts() {
       liveSizes: item.sizes,
     }))
 
-  return { products, isLoading, error: null as Error | null }
+  return { products, isLoading, error: (error as Error) ?? null }
 }

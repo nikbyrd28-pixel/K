@@ -16,12 +16,14 @@ export function Newsletter() {
   const [phone, setPhone] = useState('')
   const [smsOptIn, setSmsOptIn] = useState(false)
   const [state, setState] = useState<'idle' | 'loading' | 'done' | 'error'>('idle')
+  const [errMsg, setErrMsg] = useState('Please enter a valid email.')
 
   const phoneReady = phone.replace(/\D/g, '').length >= 10
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!/^\S+@\S+\.\S+$/.test(email)) {
+      setErrMsg('Please enter a valid email and try again.')
       setState('error')
       return
     }
@@ -39,13 +41,20 @@ export function Newsletter() {
           source: 'footer',
         }),
       })
-      if (!res.ok) throw new Error()
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        throw new Error(res.status === 400 && data.error ? data.error : '')
+      }
 
       setState('done')
       setEmail('')
       setPhone('')
       setSmsOptIn(false)
-    } catch {
+    } catch (err) {
+      setErrMsg(
+        (err instanceof Error && err.message) ||
+          'We couldn\u2019t add you just now. Please try again later, or follow us on Instagram @hubs_babydoll.',
+      )
       setState('error')
     }
   }
@@ -126,7 +135,7 @@ export function Newsletter() {
           </form>
         )}
         {state === 'error' && (
-          <p className="text-sm text-destructive mt-3" role="alert">Please enter a valid email and try again.</p>
+          <p className="text-sm text-destructive mt-3" role="alert">{errMsg}</p>
         )}
       </div>
     </section>

@@ -7,6 +7,7 @@ import { Loader2, Check, ChevronLeft, CreditCard } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useShoppingCart } from '@/components/shopping-cart-provider'
 import { NewsletterSignup } from '@/components/newsletter-signup'
+import { useShopSettings } from '@/hooks/use-products'
 
 // A2P-required disclosure. The exact wording is sent with the order and kept
 // in the shop's inbox as the consent record.
@@ -51,7 +52,8 @@ export default function CheckoutPage() {
   const [checking, setChecking] = useState(false)
 
   // Only shipped orders pay shipping; pickup, local delivery, and event pickup don't.
-  const shipping = form.method === 'Ship to me' ? 12 : 0
+  const shop = useShopSettings()
+  const shipping = form.method === 'Ship to me' ? shop.shippingFlat : 0
   const total = Math.max(0, Math.round((subtotal - discount + shipping) * 100) / 100)
   const appliedCode = discount > 0 ? code.toUpperCase() : ''
   const applyCode = async () => {

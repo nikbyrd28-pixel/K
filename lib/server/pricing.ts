@@ -1,22 +1,27 @@
 import 'server-only'
-import { CATALOG } from '@/lib/catalog'
 import { cartItemId } from '@/lib/cart'
+import { effectiveCatalog } from '@/lib/server/store'
 
 /**
  * Server-side pricing. Every price, the shipping charge, and availability come
- * from lib/catalog.ts here, never from the browser.
+ * from the owner's saved catalog (lib/server/store.ts) here, never from the
+ * browser.
  */
 
-export const SHIPPING_FLAT = 12
 export const FULFILLMENT = ['Ship to me', 'Local pickup', 'Local delivery', 'Pick up at an event'] as const
 export type Fulfillment = (typeof FULFILLMENT)[number]
 
-const PRICE_LIST = new Map<string, { name: string; cents: number }>()
-for (const item of CATALOG) {
-  for (const s of item.sizes) {
-    if (s.soldOut) continue
-    PRICE_LIST.set(cartItemId(item.handle, s.size), { name: `${item.name} (${s.size})`, cents: Math.round(s.price * 100) })
+async function priceList() {
+  const { items, settings } = await effectiveCatalog()
+  const map = new Map<string, { name: string; cents: number }>()
+  for (const item of items) {
+    if (!item.active) continue
+    for (const sz of item.sizes) {
+      if (sz.soldOut) continue
+      map.set(cartItemId(item.handle, sz.size), { name: `${item.name} (${sz.size})`, cents: Math.round(sz.price * 100) })
+    }
   }
+  return { map, shippingCents: Math.round(settings.shippingFlat * 100) }
 }
 
 export type PricedLine = { name: string; quantity: number; cents: number }
@@ -50,7 +55,8 @@ export function lookupCode(raw: unknown): { code: string; percent: number } | nu
 
 export class PricingError extends Error {}
 
-export function priceOrder(rawItems: unknown, rawMethod: unknown, rawCode?: unknown): PricedOrder {
+export async function priceOrder(rawItems: unknown, rawMethod: unknown, rawCode?: unknown): Promise<PricedOrder> {
+  const { map: PRICE_LIST, shippingCents: flatShipping } = await priceList()
   const items = Array.isArray(rawItems) ? rawItems.slice(0, 50) : []
   const lines: PricedLine[] = []
   for (const raw of items) {
@@ -65,7 +71,7 @@ export function priceOrder(rawItems: unknown, rawMethod: unknown, rawCode?: unkn
   if (lines.length === 0) throw new PricingError('Your cart is empty.')
   const method = (FULFILLMENT as readonly string[]).includes(rawMethod as string) ? (rawMethod as Fulfillment) : 'Ship to me'
   const subtotalCents = lines.reduce((s, l) => s + l.cents * l.quantity, 0)
-  const shippingCents = method === 'Ship to me' ? SHIPPING_FLAT * 100 : 0
+  const shippingCents = method === 'Ship to me' ? flatShipping : 0
   const found = lookupCode(rawCode)
   const discountCents = found ? Math.round((subtotalCents * found.percent) / 100) : 0
   return {

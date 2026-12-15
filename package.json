@@ -13,6 +13,7 @@
     "@fontsource-variable/bodoni-moda": "^5.3.1",
     "@fontsource-variable/figtree": "^5.3.1",
     "@vercel/analytics": "1.6.1",
+    "@vercel/blob": "^2.9.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.16.0",
