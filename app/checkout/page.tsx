@@ -96,7 +96,7 @@ export default function CheckoutPage() {
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }))
 
-  // Returning from Stripe hosted checkout (success_url = /checkout?paid=1).
+  // Returning from Square checkout (redirect_url = /checkout?paid=1).
   useEffect(() => {
     if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('paid') === '1') {
       clearCart()
@@ -263,17 +263,19 @@ export default function CheckoutPage() {
     if (v) return setError(v)
     setSubmitting(true)
     try {
-      await recordOrder('Square (pending)')
-      const res = await fetch(`${SUPA_URL}/functions/v1/hb-square-checkout`, {
+      // Save the order to the dashboard if that system is up, but never let it
+      // block payment: Square itself keeps the full order and buyer details.
+      recordOrder('Square (pending)').catch(() => {})
+      const res = await fetch('/api/square-checkout', {
         method: 'POST',
-        headers: { apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}`, 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: form.name.trim(),
           email: form.email.trim(),
           phone: form.phone.trim(),
-          items: payItems(),
-          // Hand Square the address they already typed here so its checkout
-          // pre-fills instead of asking for the same thing a second time.
+          notes: [form.notes.trim(), isGift ? `GIFT${giftMessage ? `: ${giftMessage}` : ''}` : ''].filter(Boolean).join(' | '),
+          // Only ids and quantities: the server sets every price.
+          items: cart.map((i) => ({ id: i.id, quantity: i.quantity })),
           method: form.method,
           address:
             form.method === 'Ship to me'
@@ -287,10 +289,14 @@ export default function CheckoutPage() {
               : null,
         }),
       })
-      const data = await res.json()
+      const data = await res.json().catch(() => ({}))
+      if (res.status === 400 && data.error) {
+        setSubmitting(false)
+        return setError(data.error)
+      }
       if (!res.ok || !data.url) throw new Error(data.error || 'Could not start Square checkout.')
       window.location.href = data.url
-    } catch (e) {
+    } catch {
       setSubmitting(false)
       setError('Card checkout isn\u2019t available right now. Tap below to email us your order and we\u2019ll send you a secure payment link.')
       offerEmailFallback('Card (send payment link)')
