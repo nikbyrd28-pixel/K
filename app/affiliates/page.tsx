@@ -2,12 +2,8 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Loader2, Check, Copy, Megaphone, DollarSign, Share2 } from 'lucide-react'
+import { Loader2, Check, Megaphone, DollarSign, Share2 } from 'lucide-react'
 
-const SUPA_URL = 'https://qgbjiqdwzgkjkmqyjsmc.supabase.co'
-const SUPA_KEY =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFnYmppcWR3emdramttcXlqc21jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNzc1NTEsImV4cCI6MjA5OTk1MzU1MX0.Naocw-B0B6Z7CLg197yxLezd58a6f5XoMLEiea5b0Ro'
-const CLIENT = 'hubsandbabydoll'
 
 /** Commission the affiliate earns on every order placed with their code. */
 const COMMISSION_PERCENT = 15
@@ -18,8 +14,6 @@ export default function AffiliatesPage() {
   const [form, setForm] = useState({ name: '', email: '', social: '', audience: '' })
   const [state, setState] = useState<'idle' | 'loading' | 'done' | 'error'>('idle')
   const [errMsg, setErrMsg] = useState('')
-  const [code, setCode] = useState('')
-  const [copied, setCopied] = useState(false)
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm({ ...form, [k]: e.target.value })
@@ -38,65 +32,25 @@ export default function AffiliatesPage() {
     setErrMsg('')
 
     try {
-      // Issue the rep's code and register them in one call. The code comes from
-      // the same discount engine checkout validates against, so it works the
-      // moment it's issued, and it carries no use cap the way a customer
-      // referral code does.
-      const res = await fetch(`${SUPA_URL}/functions/v1/hb-discount`, {
+      // The application goes to the shop's inbox. She vets the partner and
+      // replies with their personal discount code.
+      const res = await fetch('/api/signup', {
         method: 'POST',
-        headers: { apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}`, 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          action: 'affiliate_apply',
+          kind: 'affiliate',
           email: form.email.trim(),
           name: form.name.trim(),
           social: form.social.trim(),
           audience: form.audience.trim(),
         }),
       })
-      const data = await res.json()
-      if (!res.ok || !data.code) throw new Error('no code')
-      setCode(data.code)
-
-      // Send the application through to the owner's dashboard as a lead so she
-      // can vet the partner and reach out. Fire-and-forget: a failure here must
-      // never cost the applicant their code.
-      fetch(`${SUPA_URL}/rest/v1/client_leads`, {
-        method: 'POST',
-        headers: {
-          apikey: SUPA_KEY,
-          Authorization: `Bearer ${SUPA_KEY}`,
-          'Content-Type': 'application/json',
-          Prefer: 'return=minimal',
-        },
-        body: JSON.stringify({
-          client: CLIENT,
-          kind: 'affiliate',
-          name: form.name.trim(),
-          email: form.email.trim(),
-          service: `Affiliate · code ${data.code}`,
-          message:
-            `NEW AFFILIATE — hubsandbabydoll.com\n\n` +
-            `Name: ${form.name.trim()}\n` +
-            `Email: ${form.email.trim()}\n` +
-            (form.social ? `Social: ${form.social.trim()}\n` : '') +
-            (form.audience ? `Audience: ${form.audience.trim()}\n` : '') +
-            `Code issued: ${data.code}\n` +
-            `Commission: ${COMMISSION_PERCENT}% per order`,
-        }),
-      }).catch(() => {})
-
+      if (!res.ok) throw new Error()
       setState('done')
     } catch {
-      setErrMsg('Something went wrong — please try again, or email hubsbabydoll@gmail.com.')
+      setErrMsg('Something went wrong. Please try again, or email hubsbabydoll@gmail.com.')
       setState('error')
     }
-  }
-
-  const copy = () => {
-    navigator.clipboard?.writeText(code).then(() => {
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1800)
-    })
   }
 
   if (state === 'done') {
@@ -105,34 +59,18 @@ export default function AffiliatesPage() {
         <div className="mx-auto w-16 h-16 rounded-full bg-primary/15 border border-primary flex items-center justify-center mb-8">
           <Check className="w-7 h-7 text-primary" />
         </div>
-        <h1 className="font-serif text-4xl lg:text-5xl mb-5 text-balance">You&apos;re in</h1>
+        <h1 className="font-serif text-4xl lg:text-5xl mb-5 text-balance">Application received</h1>
         <p className="text-muted-foreground leading-relaxed mb-8 text-pretty">
-          Welcome{form.name ? `, ${form.name.split(' ')[0]}` : ''}. This is your code. Every order placed
-          with it gives your people {AUDIENCE_DISCOUNT}% off and earns you {COMMISSION_PERCENT}%.
+          Thank you{form.name ? `, ${form.name.split(' ')[0]}` : ''}. We&apos;ll email you at{' '}
+          {form.email} within a few days with your personal code. Every order placed with it gives your
+          people {AUDIENCE_DISCOUNT}% off and earns you {COMMISSION_PERCENT}%.
         </p>
-
-        <button
-          onClick={copy}
-          className="mx-auto w-full max-w-sm flex items-center justify-between border border-primary/40 px-5 h-14 hover:bg-primary/10 transition-colors"
-        >
-          <span className="font-serif text-2xl tracking-wider text-primary">{code}</span>
-          <span className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.15em] text-muted-foreground">
-            {copied ? (
-              <>
-                <Check className="w-4 h-4 text-primary" /> Copied
-              </>
-            ) : (
-              <>
-                <Copy className="w-4 h-4" /> Copy
-              </>
-            )}
-          </span>
-        </button>
 
         <div className="mt-10 text-left mx-auto max-w-sm border border-border bg-card rounded-sm p-6">
           <p className="text-xs uppercase tracking-[0.2em] text-primary mb-3">What happens next</p>
           <ul className="text-sm text-muted-foreground leading-relaxed flex flex-col gap-2">
-            <li>Share your code anywhere you talk to your people.</li>
+            <li>Watch your inbox for your personal code.</li>
+            <li>Share it anywhere you talk to your people.</li>
             <li>We track every order placed with it — no links to manage.</li>
             <li>We reach out monthly to settle up what you&apos;ve earned.</li>
           </ul>
@@ -189,7 +127,7 @@ export default function AffiliatesPage() {
 
       <section className="max-w-md mx-auto px-4 sm:px-6 lg:px-8 pb-24 lg:pb-32">
         <form onSubmit={apply} className="border border-primary/30 bg-card rounded-sm p-6 flex flex-col gap-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-primary">Get your code</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-primary">Apply to join</p>
 
           <AffField label="Your name" value={form.name} onChange={set('name')} autoComplete="name" />
           <AffField label="Email" value={form.email} onChange={set('email')} type="email" autoComplete="email" />
@@ -201,7 +139,7 @@ export default function AffiliatesPage() {
             disabled={state === 'loading'}
             className="mt-2 inline-flex items-center justify-center bg-primary text-primary-foreground hover:bg-primary/90 rounded-none h-12 text-xs uppercase tracking-[0.2em] font-medium disabled:opacity-60 transition-colors"
           >
-            {state === 'loading' ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Get my code'}
+            {state === 'loading' ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Apply'}
           </button>
 
           {state === 'error' && <p className="text-xs text-destructive">{errMsg}</p>}

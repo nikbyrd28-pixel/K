@@ -3,11 +3,8 @@
 import { useState } from 'react'
 import { Loader2, Check } from 'lucide-react'
 
-import { SUPA_URL, SUPA_KEY } from '@/lib/supabase'
-const CLIENT = 'hubsandbabydoll'
-const OPTIN_FN = `${SUPA_URL}/functions/v1/hb-optin`
-
-// A2P-required disclosure — exact wording stored in DB for carrier audit trail
+// A2P-required disclosure. The exact wording is sent with each signup and kept
+// in the shop's inbox as the consent record.
 const SMS_DISCLOSURE =
   'By providing your phone number and checking this box, you agree to receive recurring ' +
   'automated marketing text messages from Hubs & Babydoll at the number provided. ' +
@@ -30,43 +27,19 @@ export function Newsletter() {
     }
     setState('loading')
     try {
-      // Record lead in TB Command (existing CRM flow)
-      const res = await fetch(`${SUPA_URL}/rest/v1/client_leads`, {
+      const res = await fetch('/api/signup', {
         method: 'POST',
-        headers: {
-          apikey: SUPA_KEY,
-          Authorization: `Bearer ${SUPA_KEY}`,
-          'Content-Type': 'application/json',
-          Prefer: 'return=minimal',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          client: CLIENT,
-          kind: 'subscriber',
+          kind: 'newsletter',
           email: email.trim(),
-          phone: phone.trim() || null,
-          service: 'Newsletter signup',
-          message: 'Joined the list from the website',
+          phone: smsOptIn && phoneReady ? phone.trim() : '',
+          smsOptIn: smsOptIn && phoneReady,
+          smsDisclosure: smsOptIn && phoneReady ? SMS_DISCLOSURE : '',
+          source: 'footer',
         }),
       })
       if (!res.ok) throw new Error()
-
-      // Record marketing consent — fire-and-forget, never blocks the user
-      fetch(OPTIN_FN, {
-        method: 'POST',
-        headers: {
-          apikey: SUPA_KEY,
-          Authorization: `Bearer ${SUPA_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          email: email.trim(),
-          phone: phone.trim() || null,
-          email_opt_in: true,
-          sms_opt_in: smsOptIn && phoneReady,
-          sms_consent_disclosure: smsOptIn && phoneReady ? SMS_DISCLOSURE : null,
-          source: 'newsletter_form',
-        }),
-      }).catch(() => {})
 
       setState('done')
       setEmail('')

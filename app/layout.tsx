@@ -3,7 +3,6 @@ import type { Metadata, Viewport } from 'next'
 import '@fontsource-variable/bodoni-moda'
 import '@fontsource-variable/figtree'
 import { SiteShell } from '@/components/site-shell'
-import { AnalyticsTracker } from '@/components/analytics-tracker'
 import './globals.css'
 
 
@@ -145,7 +144,6 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
         />
         <SiteShell>{children}</SiteShell>
-        <AnalyticsTracker />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

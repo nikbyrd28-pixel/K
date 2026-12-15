@@ -1,4 +1,3 @@
-import useSWR from 'swr'
 import { mergeCatalog, type ProductRow, type CatalogSize } from '@/lib/catalog'
 
 export interface Product {
@@ -26,33 +25,12 @@ export interface ProductVariant {
   selectedOptions: Array<{ name: string; value: string }>
 }
 
-// The owner's live edits (prices, photos, hidden products, new products) are
-// saved in the Supabase table `hb_products` from the Studio page (/admin).
-// This anon key is public and read-only for that table.
-import { SUPA_URL, SUPA_KEY } from '@/lib/supabase'
-
-const fetcher = (url: string) =>
-  fetch(url, {
-    headers: { apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}` },
-    // A hung backend must never leave shoppers on a skeleton: after 8s the
-    // request fails, the built-in catalog shows, and SWR retries in the
-    // background so the owner's saved prices and stock still arrive.
-    signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(8000) : undefined,
-  }).then((res) => {
-    if (!res.ok) throw new Error(`hb_products ${res.status}`)
-    return res.json()
-  })
-
+// Products come straight from lib/catalog.ts: the one file to edit for
+// prices, wording, sizes, photos, and sold-out flags. Nothing to load, so the
+// shop never waits on a backend.
 export function useProducts() {
-  // Load the owner's saved edits; the built-in catalog is the fallback, so the
-  // shop is never empty even before any edits (or if the backend is unreachable).
-  const { data, error } = useSWR<ProductRow[]>(
-    `${SUPA_URL}/rest/v1/hb_products?select=*`,
-    fetcher,
-    { revalidateOnFocus: false },
-  )
-  const rows = Array.isArray(data) ? data : []
-  const isLoading = !data && !error
+  const rows: ProductRow[] = []
+  const isLoading = false
 
   const products: Product[] = mergeCatalog(rows)
     .filter((item) => item.active !== false)
@@ -70,5 +48,5 @@ export function useProducts() {
       liveSizes: item.sizes,
     }))
 
-  return { products, isLoading, error: error as Error | null }
+  return { products, isLoading, error: null as Error | null }
 }

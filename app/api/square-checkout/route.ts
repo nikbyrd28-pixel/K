@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
-import { CATALOG } from '@/lib/catalog'
-import { cartItemId } from '@/lib/cart'
+import { priceOrder, PricingError } from '@/lib/server/pricing'
+import { clean, rateLimited, readJson } from '@/lib/server/notify'
 
 /**
  * Card checkout straight to Square, with no other backend in between.
@@ -16,24 +16,7 @@ import { cartItemId } from '@/lib/cart'
  * says an item costs is ignored, so a shopper can't change a price.
  */
 
-const SHIPPING_FLAT = 12
 const SITE_URL = 'https://hubsandbabydoll.com'
-const FULFILLMENT = ['Ship to me', 'Local pickup', 'Local delivery', 'Pick up at an event'] as const
-type Fulfillment = (typeof FULFILLMENT)[number]
-
-// Every sellable cart line id, mapped to its server-side name and price.
-const PRICE_LIST = new Map<string, { name: string; cents: number }>()
-for (const item of CATALOG) {
-  for (const s of item.sizes) {
-    if (s.soldOut) continue
-    PRICE_LIST.set(cartItemId(item.handle, s.size), {
-      name: `${item.name} (${s.size})`,
-      cents: Math.round(s.price * 100),
-    })
-  }
-}
-
-const clean = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
 
 export async function POST(req: Request) {
   const token = process.env.SQUARE_ACCESS_TOKEN
@@ -42,36 +25,35 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Card checkout is not set up yet.' }, { status: 503 })
   }
 
-  let body: Record<string, unknown>
+  if (rateLimited(req, 'square', 20, 10 * 60_000)) {
+    return NextResponse.json({ error: 'Too many attempts. Please wait a few minutes and try again.' }, { status: 429 })
+  }
+  const body = await readJson(req)
+  if (!body) return NextResponse.json({ error: 'Invalid order.' }, { status: 400 })
+
+  let order
   try {
-    const text = await req.text()
-    if (text.length > 20_000) throw new Error('too large')
-    body = JSON.parse(text)
-  } catch {
-    return NextResponse.json({ error: 'Invalid order.' }, { status: 400 })
+    order = priceOrder(body.items, body.method, body.code)
+  } catch (e) {
+    if (e instanceof PricingError) return NextResponse.json({ error: e.message }, { status: 400 })
+    throw e
   }
-
-  const rawItems = Array.isArray(body.items) ? body.items.slice(0, 50) : []
-  const lineItems: { name: string; quantity: string; base_price_money: { amount: number; currency: 'USD' } }[] = []
-  for (const raw of rawItems) {
-    const id = clean((raw as { id?: unknown })?.id, 200)
-    const qty = Math.floor(Number((raw as { quantity?: unknown })?.quantity))
-    const product = PRICE_LIST.get(id)
-    if (!product || !Number.isFinite(qty) || qty < 1 || qty > 20) {
-      return NextResponse.json(
-        { error: 'One of the items in your cart is no longer available. Please remove it and add it again.' },
-        { status: 400 },
-      )
-    }
-    lineItems.push({ name: product.name, quantity: String(qty), base_price_money: { amount: product.cents, currency: 'USD' } })
-  }
-  if (lineItems.length === 0) return NextResponse.json({ error: 'Your cart is empty.' }, { status: 400 })
-
-  const method = (FULFILLMENT as readonly string[]).includes(clean(body.method, 40))
-    ? (clean(body.method, 40) as Fulfillment)
-    : 'Ship to me'
-  if (method === 'Ship to me') {
-    lineItems.push({ name: 'Shipping', quantity: '1', base_price_money: { amount: SHIPPING_FLAT * 100, currency: 'USD' } })
+  const method = order.method
+  // A code discounts the products only; the shipping line never gets it.
+  const discountUid = 'code'
+  const lineItems: {
+    name: string
+    quantity: string
+    base_price_money: { amount: number; currency: 'USD' }
+    applied_discounts?: { discount_uid: string }[]
+  }[] = order.lines.map((l) => ({
+    name: l.name,
+    quantity: String(l.quantity),
+    base_price_money: { amount: l.cents, currency: 'USD' as const },
+    applied_discounts: order.code ? [{ discount_uid: discountUid }] : undefined,
+  }))
+  if (order.shippingCents > 0) {
+    lineItems.push({ name: 'Shipping', quantity: '1', base_price_money: { amount: order.shippingCents, currency: 'USD' } })
   }
 
   const name = clean(body.name, 100)
@@ -112,7 +94,14 @@ export async function POST(req: Request) {
       },
       body: JSON.stringify({
         idempotency_key: crypto.randomUUID(),
-        order: { location_id: locationId, line_items: lineItems, metadata: { fulfillment: method } },
+        order: {
+          location_id: locationId,
+          line_items: lineItems,
+          discounts: order.code
+            ? [{ uid: discountUid, name: `Code ${order.code}`, percentage: String(order.percentOff), scope: 'LINE_ITEM' }]
+            : undefined,
+          metadata: { fulfillment: method, ...(order.code ? { code: order.code } : {}) },
+        },
         checkout_options: {
           redirect_url: `${SITE_URL}/checkout?paid=1`,
           ask_for_shipping_address: method === 'Ship to me',

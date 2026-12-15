@@ -3,8 +3,6 @@
 import { useState } from 'react'
 import { Loader2, Check, Bell } from 'lucide-react'
 
-import { SUPA_URL, SUPA_KEY } from '@/lib/supabase'
-
 export function NewsletterSignup({ defaultEmail = '' }: { defaultEmail?: string }) {
   const [email, setEmail] = useState(defaultEmail)
   const [state, setState] = useState<'idle' | 'loading' | 'done' | 'error'>('idle')
@@ -14,14 +12,10 @@ export function NewsletterSignup({ defaultEmail = '' }: { defaultEmail?: string 
     if (!/^\S+@\S+\.\S+$/.test(email)) return setState('error')
     setState('loading')
     try {
-      const res = await fetch(`${SUPA_URL}/rest/v1/newsletter_subscribers`, {
+      const res = await fetch('/api/signup', {
         method: 'POST',
-        headers: {
-          apikey: SUPA_KEY,
-          Authorization: `Bearer ${SUPA_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email: email.trim() }),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: 'newsletter', email: email.trim(), source: 'order confirmation' }),
       })
       if (!res.ok) throw new Error()
       setState('done')

@@ -11,8 +11,8 @@ const sections = [
     heading: 'Information We Collect',
     body: [
       'When you place an order, we collect the information needed to fulfill it: your name, email address, phone number, and shipping address.',
-      'When you sign up for our email list, we collect your name and email address.',
-      'We do not store your payment card details. All payment processing is handled by our payment partners (Square or Stripe), who have their own privacy and security practices.',
+      'When you sign up for our email list, we collect your email address, and your phone number only if you choose to receive texts.',
+      'We never see or store your payment card details. Card payments are handled entirely by Square on its own secure checkout page.',
     ],
   },
   {
@@ -26,14 +26,15 @@ const sections = [
   {
     heading: 'Third-Party Services',
     body: [
-      'We use Supabase to securely store order and subscriber data. We use Square and Stripe to process payments. These services have their own privacy policies that govern how they handle your data.',
-      'Our website uses basic analytics (page views and session data stored in our own database) to help us understand how visitors use the site. We do not use third-party tracking pixels or sell browsing data.',
+      'We use Square to process card payments and keep sales records, Resend to deliver order and signup emails, and Vercel to host this website. Each has its own privacy policy that governs how it handles your data.',
+      'We use Vercel Web Analytics to count page visits. It does not use cookies and does not identify individual visitors. We do not use advertising or tracking pixels and never sell browsing data.',
+      'Like almost every website, our hosting provider briefly processes your IP address to deliver pages and protect the site from abuse. We do not store IP addresses with your orders or use them to identify you.',
     ],
   },
   {
     heading: 'Cookies',
     body: [
-      'Our website uses minimal cookies and browser storage to keep your shopping cart between visits and to identify your session for analytics purposes. We do not use advertising cookies or cross-site tracking.',
+      'We do not use advertising or tracking cookies. Your browser stores your shopping cart on your own device so it is still there when you come back; it is never sent to us until you check out. Square may use cookies on its checkout page to process your payment securely.',
     ],
   },
   {
