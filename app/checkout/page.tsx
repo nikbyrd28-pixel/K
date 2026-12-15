@@ -114,7 +114,9 @@ export default function CheckoutPage() {
     return null
   }
 
-  const recordOrder = async (payLabel: string) => {
+  // The full order as plain text: saved with the order, and used for the
+  // email fallback when the order system can't be reached.
+  const orderText = (payLabel: string) => {
     const items = cart.map((i) => `- ${i.title} x ${i.quantity}  ($${(i.price * i.quantity).toFixed(2)})`).join('\n')
     const ship =
       form.method === 'Ship to me'
@@ -129,6 +131,25 @@ export default function CheckoutPage() {
       (form.method === 'Ship to me' ? `Ship to: ${ship}\n` : '') +
       (isGift ? `🎁 GIFT${giftMessage ? ` — message: "${giftMessage}"` : ''}\n` : '') +
       (form.notes ? `Notes: ${form.notes}\n` : '')
+    return { ship, message }
+  }
+
+  // If the order system is unreachable, the shopper can still send the whole
+  // order to the shop by email in one tap, so no sale is lost.
+  const [fallbackHref, setFallbackHref] = useState<string | null>(null)
+  const offerEmailFallback = (payLabel: string) => {
+    const { message } = orderText(payLabel)
+    const body =
+      `Name: ${form.name.trim()}\nPhone: ${form.phone.trim()}\n` +
+      (form.email.trim() ? `Email: ${form.email.trim()}\n` : '') +
+      `\n${message}`
+    setFallbackHref(
+      `mailto:hubsbabydoll@gmail.com?subject=${encodeURIComponent(`Order from ${form.name.trim()}`)}&body=${encodeURIComponent(body)}`,
+    )
+  }
+
+  const recordOrder = async (payLabel: string) => {
+    const { ship, message } = orderText(payLabel)
     const res = await fetch(`${SUPA_URL}/rest/v1/client_leads`, {
       method: 'POST',
       headers: {
@@ -196,6 +217,7 @@ export default function CheckoutPage() {
   // Pay now with a card via Stripe hosted checkout.
   const payByCard = async () => {
     setError(null)
+    setFallbackHref(null)
     const v = validate()
     if (v) return setError(v)
     setSubmitting(true)
@@ -236,6 +258,7 @@ export default function CheckoutPage() {
   // Pay now with a card via Square hosted checkout.
   const payBySquare = async () => {
     setError(null)
+    setFallbackHref(null)
     const v = validate()
     if (v) return setError(v)
     setSubmitting(true)
@@ -269,13 +292,15 @@ export default function CheckoutPage() {
       window.location.href = data.url
     } catch (e) {
       setSubmitting(false)
-      setError(e instanceof Error ? e.message : 'Could not start Square checkout.')
+      setError('Card checkout isn\u2019t available right now. Tap below to email us your order and we\u2019ll send you a secure payment link.')
+      offerEmailFallback('Card (send payment link)')
     }
   }
 
   // Place the order now and arrange payment after (tap-to-pay / invoice).
   const placeOrder = async () => {
     setError(null)
+    setFallbackHref(null)
     const v = validate()
     if (v) return setError(v)
     setSubmitting(true)
@@ -286,7 +311,8 @@ export default function CheckoutPage() {
       setDone(true)
       window.scrollTo(0, 0)
     } catch {
-      setError('Could not place your order — please try again, or email hubsbabydoll@gmail.com.')
+      setError('We couldn\u2019t place your order online right now. Tap below to email it to us and we\u2019ll confirm personally.')
+      offerEmailFallback('Pay on confirmation')
     } finally {
       setSubmitting(false)
     }
@@ -464,6 +490,14 @@ export default function CheckoutPage() {
             </div>
 
             {error && <p className="text-sm text-destructive">{error}</p>}
+            {error && fallbackHref && (
+              <a
+                href={fallbackHref}
+                className="w-full inline-flex h-12 items-center justify-center rounded-md border border-foreground text-sm font-semibold hover:bg-muted"
+              >
+                Email my order to Hubs &amp; Babydoll
+              </a>
+            )}
 
             <div className="flex flex-col gap-3">
               <Button
