@@ -7,7 +7,7 @@ const FAQS = [
   {
     question: 'What makes Hubs & Babydoll different?',
     answer:
-      'Every product is made in small batches with rich plant-based oils and butters, then curated into gift sets that feel intentional — not generic, watered down, or rushed off a factory line.',
+      'Every product is made in small batches with rich plant-based oils and butters, then curated into gift sets that feel intentional, not generic, watered down, or rushed off a factory line.',
   },
   {
     question: 'Are your products safe for sensitive skin?',
@@ -27,7 +27,7 @@ const FAQS = [
   {
     question: 'Do you sell gift boxes?',
     answer:
-      'Yes. Our body boxes are designed as complete care moments — thoughtful gifts for birthdays, holidays, thank-yous, and the people who are always taking care of everyone else.',
+      'Yes. Our body boxes are designed as complete care moments: thoughtful gifts for birthdays, holidays, thank-yous, and the people who are always taking care of everyone else.',
   },
   {
     question: 'How should I use the body oils and butters?',
@@ -51,7 +51,7 @@ export default function FAQPage() {
           <div className="text-center mb-14">
             <div className="flex items-center justify-center gap-3 mb-5">
               <span className="h-px w-8 bg-primary/50" />
-              <span className="text-xs uppercase tracking-[0.3em] text-primary">Questions</span>
+              <span className="text-xs text-primary">Questions</span>
               <span className="h-px w-8 bg-primary/50" />
             </div>
             <h1 className="font-serif text-4xl lg:text-5xl text-balance">Good to know</h1>

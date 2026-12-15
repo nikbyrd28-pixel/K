@@ -2,9 +2,7 @@
 import { useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
 
-const SUPA_URL = 'https://qgbjiqdwzgkjkmqyjsmc.supabase.co'
-const SUPA_ANON =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFnYmppcWR3emdramttcXlqc21jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNzc1NTEsImV4cCI6MjA5OTk1MzU1MX0.Naocw-B0B6Z7CLg197yxLezd58a6f5XoMLEiea5b0Ro'
+import { SUPA_URL, SUPA_KEY as SUPA_ANON } from '@/lib/supabase'
 
 export function AnalyticsTracker() {
   const pathname = usePathname()

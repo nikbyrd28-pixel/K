@@ -3,9 +3,7 @@
 import { useState } from 'react'
 import { Loader2, Check } from 'lucide-react'
 
-const SUPA_URL = 'https://qgbjiqdwzgkjkmqyjsmc.supabase.co'
-const SUPA_KEY =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFnYmppcWR3emdramttcXlqc21jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzNzc1NTEsImV4cCI6MjA5OTk1MzU1MX0.Naocw-B0B6Z7CLg197yxLezd58a6f5XoMLEiea5b0Ro'
+import { SUPA_URL, SUPA_KEY } from '@/lib/supabase'
 const CLIENT = 'hubsandbabydoll'
 const OPTIN_FN = `${SUPA_URL}/functions/v1/hb-optin`
 
@@ -80,45 +78,49 @@ export function Newsletter() {
   }
 
   return (
-    <section className="border-t border-border bg-secondary/40">
+    <section className="border-t border-border bg-secondary">
       <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 text-center">
-        <span className="text-xs uppercase tracking-[0.3em] text-primary">Stay in Touch</span>
-        <h2 className="font-serif text-3xl lg:text-4xl mt-4 mb-4 text-balance">
-          Be first for new scents &amp; restocks.
-        </h2>
+        <h2 className="text-3xl lg:text-4xl mb-3 text-balance">Hear about restocks first</h2>
         <p className="text-muted-foreground leading-relaxed mb-8 text-pretty">
-          Join the list for early access to small-batch drops, gift-ready sets, and the occasional
-          treat — no spam, just care.
+          Small batches sell out. Join the list and we&apos;ll email you when new scents and boxes are ready.
         </p>
 
         {state === 'done' ? (
-          <p className="inline-flex items-center gap-2 text-primary font-medium">
-            <Check className="w-5 h-5" /> You&apos;re on the list — thank you!
+          <p className="inline-flex items-center gap-2 font-medium" role="status">
+            <Check className="w-5 h-5" /> You&apos;re on the list. Thank you!
           </p>
         ) : (
-          <form onSubmit={submit} className="flex flex-col gap-4 max-w-md mx-auto">
+          <form onSubmit={submit} className="flex flex-col gap-2 max-w-md mx-auto [&>input]:mb-2">
+            <label htmlFor="nl-email" className="text-left text-sm font-medium">Email</label>
             <input
+              id="nl-email"
               type="email"
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value)
                 if (state === 'error') setState('idle')
               }}
-              placeholder="Your email"
+              placeholder="you@example.com"
+              autoComplete="email"
               required
               aria-label="Your email address"
-              className="bg-input border border-border rounded-none px-4 h-12 text-foreground focus:outline-none focus:border-primary"
+              className="h-12 rounded-md border border-control bg-card px-4 text-foreground placeholder:text-muted-foreground focus:border-foreground focus:outline-none"
             />
+            <label htmlFor="nl-phone" className="-mb-2 text-left text-sm font-medium">
+              Phone <span className="font-normal text-muted-foreground">(optional, for text alerts)</span>
+            </label>
             <input
+              id="nl-phone"
               type="tel"
               value={phone}
               onChange={(e) => {
                 setPhone(e.target.value)
                 if (!e.target.value.replace(/\D/g, '').length || !phoneReady) setSmsOptIn(false)
               }}
-              placeholder="Phone (optional — for text alerts)"
+              placeholder="(555) 123-4567"
+              autoComplete="tel"
               aria-label="Phone number (optional)"
-              className="bg-input border border-border rounded-none px-4 h-12 text-foreground focus:outline-none focus:border-primary"
+              className="h-12 rounded-md border border-control bg-card px-4 text-foreground placeholder:text-muted-foreground focus:border-foreground focus:outline-none"
             />
 
             {/* SMS opt-in — only shown once a valid phone is entered */}
@@ -144,14 +146,14 @@ export function Newsletter() {
             <button
               type="submit"
               disabled={state === 'loading'}
-              className="rounded-none bg-primary text-primary-foreground hover:bg-primary/90 text-xs uppercase tracking-[0.2em] h-12 px-7 disabled:opacity-60 transition-colors"
+              className="h-12 rounded-md bg-foreground px-7 text-sm font-semibold text-background hover:opacity-90 active:scale-[0.98] disabled:opacity-60"
             >
               {state === 'loading' ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : 'Join the list'}
             </button>
           </form>
         )}
         {state === 'error' && (
-          <p className="text-sm text-destructive mt-3">Please enter a valid email and try again.</p>
+          <p className="text-sm text-destructive mt-3" role="alert">Please enter a valid email and try again.</p>
         )}
       </div>
     </section>

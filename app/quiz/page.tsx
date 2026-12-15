@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { ChevronLeft, Check, Sparkles } from 'lucide-react'
 import { CATALOG, type CatalogItem } from '@/lib/catalog'
 import { useShoppingCart } from '@/components/shopping-cart-provider'
+import { cartItemId, cartItemTitle } from '@/lib/cart'
 
 type Choice = { label: string; value: string; hint?: string }
 type Question = { id: string; prompt: string; choices: Choice[] }
@@ -99,7 +100,7 @@ export default function QuizPage() {
       <section className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 text-center">
         <div className="flex items-center justify-center gap-2 text-primary mb-4">
           <Sparkles className="w-4 h-4" />
-          <span className="text-xs uppercase tracking-[0.3em]">Your match</span>
+          <span className="text-xs">Your match</span>
         </div>
         <h1 className="font-serif text-4xl lg:text-5xl mb-8 text-balance">We found your scent.</h1>
 
@@ -117,22 +118,22 @@ export default function QuizPage() {
               <button
                 onClick={() => {
                   addToCart({
-                    id: `hb-${result.handle}-${size.size}`,
+                    id: cartItemId(result.handle, size.size),
                     variantId: `hb-${result.handle}-v`,
-                    title: `${result.name} — ${size.size}`,
+                    title: cartItemTitle(result.name, size.size),
                     price: size.price,
                     quantity: 1,
                     image: result.image,
                   })
                   openCart()
                 }}
-                className="rounded-none bg-primary text-primary-foreground hover:bg-primary/90 text-xs uppercase tracking-[0.2em] h-12 px-8 transition-colors"
+                className="rounded-md bg-primary text-primary-foreground hover:bg-primary/90 text-xs h-12 px-8 transition-colors"
               >
                 Add to cart
               </button>
               <Link
                 href={`/shop/${result.handle}`}
-                className="rounded-none border border-primary/40 text-foreground hover:bg-primary/10 text-xs uppercase tracking-[0.2em] h-12 px-8 inline-flex items-center justify-center transition-colors"
+                className="rounded-md border border-primary/40 text-foreground hover:bg-primary/10 text-xs h-12 px-8 inline-flex items-center justify-center transition-colors"
               >
                 See details
               </Link>
@@ -141,10 +142,10 @@ export default function QuizPage() {
         </div>
 
         <div className="mt-8 flex items-center justify-center gap-6">
-          <button onClick={() => { setDone(false); setStep(0); setAnswers({}) }} className="text-xs uppercase tracking-[0.2em] text-muted-foreground hover:text-primary">
+          <button onClick={() => { setDone(false); setStep(0); setAnswers({}) }} className="text-xs text-muted-foreground hover:text-primary">
             Retake quiz
           </button>
-          <Link href="/shop" className="text-xs uppercase tracking-[0.2em] text-primary border-b border-primary/40 pb-1 hover:border-primary">
+          <Link href="/shop" className="text-xs text-primary border-b border-primary/40 pb-1 hover:border-primary">
             Browse everything
           </Link>
         </div>
@@ -156,7 +157,7 @@ export default function QuizPage() {
   return (
     <section className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
       <div className="text-center mb-10">
-        <span className="text-xs uppercase tracking-[0.3em] text-primary">Find Your Scent</span>
+        <span className="text-xs text-primary">Find Your Scent</span>
         <h1 className="font-serif text-3xl lg:text-5xl mt-4 text-balance">{q.prompt}</h1>
       </div>
 
@@ -180,7 +181,7 @@ export default function QuizPage() {
             >
               <span>
                 <span className="font-serif text-xl">{c.label}</span>
-                {c.hint && <span className="block text-xs text-muted-foreground uppercase tracking-[0.14em] mt-0.5">{c.hint}</span>}
+                {c.hint && <span className="block text-xs text-muted-foreground mt-0.5">{c.hint}</span>}
               </span>
               <span className={`w-6 h-6 rounded-full border flex items-center justify-center transition-colors ${selected ? 'border-primary bg-primary text-primary-foreground' : 'border-border group-hover:border-primary'}`}>
                 {selected && <Check className="w-3.5 h-3.5" />}
@@ -191,7 +192,7 @@ export default function QuizPage() {
       </div>
 
       {step > 0 && (
-        <button onClick={back} className="mt-8 inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.2em] text-muted-foreground hover:text-primary">
+        <button onClick={back} className="mt-8 inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary">
           <ChevronLeft className="w-4 h-4" /> Back
         </button>
       )}

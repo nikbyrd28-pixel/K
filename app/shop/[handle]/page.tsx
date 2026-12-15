@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { ProductCard } from '@/components/product-card'
 import { useShoppingCart } from '@/components/shopping-cart-provider'
 import { useProducts } from '@/hooks/use-products'
+import { cartItemId, cartItemTitle } from '@/lib/cart'
 import { getMerch } from '@/lib/merchandising'
 
 export default function ProductDetailPage() {
@@ -39,13 +40,13 @@ export default function ProductDetailPage() {
   if (error || !product || !merch) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-32 text-center">
-        <h1 className="font-serif text-3xl mb-4">Product not found</h1>
+        <h1 className="text-3xl mb-4">We can&apos;t find that product</h1>
         <p className="text-muted-foreground mb-8">
-          We couldn&apos;t find what you were looking for.
+          Browse the shop to see what&apos;s available.
         </p>
         <Button
-          render={<Link href="/shop">Back to Shop</Link>}
-          className="rounded-none text-xs uppercase tracking-[0.2em]"
+          render={<Link href="/shop">Back to shop</Link>}
+          className="h-11 rounded-md px-6 text-sm font-semibold"
         />
       </div>
     )
@@ -59,9 +60,9 @@ export default function ProductDetailPage() {
   const handleAdd = () => {
     if (!sel || sel.soldOut) return
     addToCart({
-      id: `${product.id}-${sel.label}`,
+      id: cartItemId(product.handle, sel.label),
       variantId: sel.variantId ?? `${product.variantId}-${selected}`,
-      title: `${name} — ${sel.label}`,
+      title: cartItemTitle(name, sel.label),
       price: sel.price,
       quantity: 1,
       image: product.image,
@@ -103,9 +104,9 @@ export default function ProductDetailPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
         <Link
           href="/shop"
-          className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.2em] text-muted-foreground hover:text-primary transition-colors"
+          className="inline-flex h-11 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
         >
-          <ChevronLeft className="w-4 h-4" /> Back to Shop
+          <ChevronLeft className="w-4 h-4" /> Back to shop
         </Link>
       </div>
 
@@ -113,14 +114,14 @@ export default function ProductDetailPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
           {/* Full product image (+ styled lifestyle shot below when available) */}
           <div className="flex flex-col gap-4">
-          <div className="relative aspect-square bg-card border border-border/60 overflow-hidden">
+          <div className="relative aspect-square overflow-hidden rounded-lg bg-pink-soft">
             {product.image ? (
               <Image
                 src={product.image}
                 alt={product.imageAlt || name}
                 fill
                 priority
-                className="object-contain p-8"
+                className="object-cover"
                 sizes="(max-width: 1024px) 100vw, 50vw"
               />
             ) : (
@@ -129,16 +130,16 @@ export default function ProductDetailPage() {
               </div>
             )}
             {badge && (
-              <span className="absolute top-4 left-4 bg-primary text-primary-foreground text-[10px] uppercase tracking-[0.18em] px-3 py-1.5 font-medium">
+              <span className="absolute top-4 left-4 rounded-full bg-satin px-3 py-1 text-xs font-medium text-ink">
                 {badge}
               </span>
             )}
           </div>
           {product.image2 && (
-            <div className="relative aspect-square bg-card border border-border/60 overflow-hidden">
+            <div className="relative aspect-square overflow-hidden rounded-lg bg-pink-soft">
               <Image
                 src={product.image2}
-                alt={`${name} — styled with its signature scent notes`}
+                alt={`${name}, styled with its scent notes`}
                 fill
                 className="object-cover"
                 sizes="(max-width: 1024px) 100vw, 50vw"
@@ -149,11 +150,10 @@ export default function ProductDetailPage() {
 
           {/* Details + buy */}
           <div className="flex flex-col">
-            <span className="text-xs uppercase tracking-[0.3em] text-primary">Hubs &amp; Babydoll</span>
-            <h1 className="font-serif text-4xl lg:text-5xl leading-[1.08] mt-4 text-balance">
+            <h1 className="text-4xl lg:text-5xl leading-[1.08] text-balance">
               {name}
             </h1>
-            <p className="font-serif text-2xl text-primary mt-4">
+            <p className="font-heading text-3xl mt-4">
               {sel && !sel.soldOut ? `$${sel.price}` : 'Sold out'}
             </p>
 
@@ -162,29 +162,31 @@ export default function ProductDetailPage() {
             </p>
 
             <div className="mt-8">
-              <span className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
-                Choose your size
+              <span id="size-label" className="text-sm font-medium">
+                Size
               </span>
-              <div className="flex flex-wrap gap-3 mt-3">
+              <div className="flex flex-wrap gap-3 mt-3" role="radiogroup" aria-labelledby="size-label">
                 {sizes.map((size, i) => {
                   const isSelected = i === selected
                   return (
                     <button
                       key={size.label}
                       type="button"
+                      role="radio"
+                      aria-checked={isSelected}
                       disabled={size.soldOut}
                       onClick={() => setSelected(i)}
                       className={[
-                        'flex flex-col items-start border px-4 py-3 transition-colors text-left min-w-[7rem]',
+                        'flex flex-col items-start rounded-md border px-4 py-3 transition-colors text-left min-w-[7rem]',
                         size.soldOut
-                          ? 'border-border text-muted-foreground/60 cursor-not-allowed line-through'
+                          ? 'border-control text-muted-foreground cursor-not-allowed line-through'
                           : isSelected
-                            ? 'border-primary bg-primary/10 text-foreground'
-                            : 'border-border text-foreground hover:border-primary/50',
+                            ? 'border-foreground ring-1 ring-foreground text-foreground'
+                            : 'border-control text-foreground hover:border-foreground',
                       ].join(' ')}
                     >
-                      <span className="text-[11px] uppercase tracking-[0.12em]">{size.label}</span>
-                      <span className="font-serif text-xl text-primary leading-none mt-1">
+                      <span className="text-sm">{size.label}</span>
+                      <span className="text-lg font-semibold leading-none mt-1">
                         {size.soldOut ? 'Sold out' : `$${size.price}`}
                       </span>
                     </button>
@@ -196,23 +198,22 @@ export default function ProductDetailPage() {
             <Button
               onClick={handleAdd}
               disabled={allSoldOut || !sel || sel.soldOut}
-              className="mt-8 w-full sm:w-auto sm:self-start bg-primary text-primary-foreground hover:bg-primary/90 rounded-none text-xs uppercase tracking-[0.2em] h-12 px-12 disabled:opacity-50"
+              className="mt-8 h-12 w-full rounded-md bg-foreground px-12 text-sm font-semibold text-background hover:bg-foreground/90 active:scale-[0.98] disabled:opacity-50 sm:w-auto sm:self-start"
             >
               {added ? (
                 <span className="flex items-center gap-2">
-                  <Check className="w-4 h-4" /> Added to Cart
+                  <Check className="w-4 h-4" /> Added to cart
                 </span>
               ) : allSoldOut ? (
-                'Sold Out'
+                'Sold out'
               ) : (
-                'Add to Cart'
+                'Add to cart'
               )}
             </Button>
 
             <ul className="mt-10 pt-8 border-t border-border space-y-3 text-sm text-muted-foreground">
-              <li>Handcrafted in small batches with pure botanicals.</li>
-              <li>Cruelty free and made without harsh synthetic fillers.</li>
-              <li>All-day, therapeutic-grade hydration.</li>
+              <li>Handmade at home in small batches.</li>
+              <li>Shipping or local pickup, chosen at checkout.</li>
             </ul>
           </div>
         </div>
@@ -221,7 +222,7 @@ export default function ProductDetailPage() {
       {related.length > 0 && (
         <section className="py-16 lg:py-24 bg-secondary border-t border-border">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="font-serif text-3xl lg:text-4xl mb-10 text-balance">You may also love</h2>
+            <h2 className="text-3xl lg:text-4xl mb-10 text-balance">You may also like</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-14">
               {related.map((p) => (
                 <ProductCard key={p.id} product={p} />

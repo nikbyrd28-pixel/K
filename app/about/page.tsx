@@ -12,12 +12,12 @@ function EventsSection() {
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <div className="flex items-center justify-center gap-3 mb-5">
           <span className="h-px w-8 bg-primary/50" />
-          <span className="text-xs uppercase tracking-[0.3em] text-primary">Events</span>
+          <span className="text-xs text-primary">Events</span>
           <span className="h-px w-8 bg-primary/50" />
         </div>
         <h2 className="font-serif text-4xl lg:text-5xl mb-4 text-balance">Find Us In Person</h2>
         <p className="text-base lg:text-lg text-muted-foreground leading-relaxed mb-10 text-pretty">
-          We pop up at local vending events throughout the season. Follow along or say hello —
+          We pop up at local vending events throughout the season. Follow along or say hello:
           we&apos;ll let you know where to find us next.
         </p>
 
@@ -26,13 +26,13 @@ function EventsSection() {
             href="https://www.instagram.com/hubs_babydoll"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center bg-primary text-primary-foreground hover:bg-primary/90 rounded-none px-9 h-12 text-xs uppercase tracking-[0.2em] font-medium transition-colors"
+            className="inline-flex items-center justify-center bg-primary text-primary-foreground hover:bg-primary/90 rounded-md px-9 h-12 text-xs font-medium transition-colors"
           >
             Follow @hubs_babydoll
           </a>
           <a
             href="mailto:hubsbabydoll@gmail.com"
-            className="inline-flex items-center justify-center rounded-none px-9 h-12 text-xs uppercase tracking-[0.2em] font-medium border border-primary/40 text-foreground hover:bg-primary/10 transition-colors"
+            className="inline-flex items-center justify-center rounded-md px-9 h-12 text-xs font-medium border border-primary/40 text-foreground hover:bg-primary/10 transition-colors"
           >
             Email Us
           </a>
@@ -47,7 +47,7 @@ export default function AboutPage() {
     <>
       <section className="py-24 lg:py-36 bg-background">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <span className="text-xs uppercase tracking-[0.3em] text-primary">Our Story</span>
+          <span className="text-xs text-primary">Our Story</span>
           <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl leading-[1.12] mt-8 mb-14 text-balance">
             The people who love the hardest often care for themselves the least.
           </h1>
@@ -57,13 +57,13 @@ export default function AboutPage() {
               The husband who keeps saying &ldquo;I&apos;m good&rdquo; while carrying the weight of
               providing. The mother who remembers everyone&apos;s appointments but forgets her own.
               The woman holding it all together while quietly running on empty. We&apos;ve met them
-              all — and that&apos;s why Hubs &amp; Babydoll exists.
+              all, and that&apos;s why Hubs &amp; Babydoll exists.
             </p>
             <p className="text-base lg:text-lg text-muted-foreground leading-relaxed text-pretty">
               We&apos;re a small, home-based brand creating handcrafted self-care essentials and gift
               experiences designed to transform everyday care into meaningful wellness moments.
               Rooted in the belief that everyone deserves to feel SEEN and HEARD, our products invite
-              you to slow down, soften, and care for yourself and the people you love — one
+              you to slow down, soften, and care for yourself and the people you love, one
               intentional moment at a time.
             </p>
           </div>
@@ -83,11 +83,11 @@ export default function AboutPage() {
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="flex items-center justify-center gap-3 mb-5">
             <span className="h-px w-8 bg-primary/50" />
-            <span className="text-xs uppercase tracking-[0.3em] text-primary">Come Say Hello</span>
+            <span className="text-xs text-primary">Come Say Hello</span>
             <span className="h-px w-8 bg-primary/50" />
           </div>
           <h2 className="font-serif text-4xl lg:text-5xl mb-6 text-balance">
-            Some of our favorite moments aren&apos;t the sales — they&apos;re the conversations.
+            Some of our favorite moments aren&apos;t the sales. They&apos;re the conversations.
           </h2>
           <p className="text-base lg:text-lg text-muted-foreground leading-relaxed text-pretty">
             If you see us at a local vending event, please stop by. We love hearing your stories,

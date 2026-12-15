@@ -2,10 +2,10 @@ import Image from 'next/image'
 
 // Editorial image gallery of the professional studio photography.
 const SHOTS = [
-  { src: 'https://qgbjiqdwzgkjkmqyjsmc.supabase.co/storage/v1/render/image/public/site-assets/lookbook/pro-brand-box.png?width=1200&quality=80', alt: 'Hubs & Babydoll signature gift box' },
-  { src: 'https://qgbjiqdwzgkjkmqyjsmc.supabase.co/storage/v1/render/image/public/site-assets/lookbook/pro-heard-bay-rum-set.png?width=1200&quality=80', alt: 'HEARD Bay Rum gift set' },
-  { src: 'https://qgbjiqdwzgkjkmqyjsmc.supabase.co/storage/v1/render/image/public/site-assets/lookbook/pro-seen-lavender-portrait.png?width=1200&quality=80', alt: 'SEEN Lavender Rose gift set with roses' },
-  { src: 'https://qgbjiqdwzgkjkmqyjsmc.supabase.co/storage/v1/render/image/public/site-assets/lookbook/pro-bay-rum-beard-set.png?width=1200&quality=80', alt: 'HEARD Bay Rum beard care set' },
+  { src: '/products/pro-brand-box.jpg', alt: 'Hubs & Babydoll signature gift box' },
+  { src: '/products/pro-heard-bay-rum-set.jpg', alt: 'HEARD Bay Rum gift set' },
+  { src: '/products/pro-seen-lavender-portrait.jpg', alt: 'SEEN Lavender Rose gift set with roses' },
+  { src: '/products/pro-bay-rum-beard-set.jpg', alt: 'HEARD Bay Rum beard care set' },
 ]
 
 export function Lookbook() {
@@ -14,7 +14,7 @@ export function Lookbook() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-center gap-3 mb-10 lg:mb-12">
           <span className="h-px w-8 bg-primary/50" />
-          <span className="text-xs uppercase tracking-[0.3em] text-primary">The Lookbook</span>
+          <span className="text-xs text-primary">The Lookbook</span>
           <span className="h-px w-8 bg-primary/50" />
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">

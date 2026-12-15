@@ -1,20 +1,11 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { DM_Sans, Cormorant_Garamond } from 'next/font/google'
+import '@fontsource-variable/bodoni-moda'
+import '@fontsource-variable/figtree'
 import { SiteShell } from '@/components/site-shell'
 import { AnalyticsTracker } from '@/components/analytics-tracker'
 import './globals.css'
 
-const dmSans = DM_Sans({
-  variable: '--font-dm-sans',
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-})
-const cormorant = Cormorant_Garamond({
-  variable: '--font-cormorant',
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-})
 
 const siteUrl = 'https://hubsandbabydoll.com'
 const siteName = 'Hubs & Babydoll'
@@ -101,8 +92,11 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'dark',
-  themeColor: '#0B0B0C',
+  colorScheme: 'light dark',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#FFFAFB' },
+    { media: '(prefers-color-scheme: dark)', color: '#160F12' },
+  ],
 }
 
 export default function RootLayout({
@@ -144,7 +138,7 @@ export default function RootLayout({
   }
 
   return (
-    <html lang="en" className={`${dmSans.variable} ${cormorant.variable} bg-background`}>
+    <html lang="en" className="bg-background">
       <body className="font-sans antialiased">
         <script
           type="application/ld+json"

@@ -344,8 +344,7 @@ export default function CheckoutPage() {
 
       <h1 className="font-serif text-4xl lg:text-5xl mb-3 text-balance">Checkout</h1>
       <p className="text-muted-foreground mb-10 text-pretty max-w-xl">
-        Place your order and we&apos;ll confirm your total, availability, and payment personally — handmade,
-        never rushed.
+        Pay securely by card, or choose Pay in Person and we&apos;ll confirm your order personally.
       </p>
 
       {cart.length === 0 ? (
@@ -487,7 +486,7 @@ export default function CheckoutPage() {
               </button>
             </div>
             <p className="text-xs text-muted-foreground -mt-1 leading-relaxed">
-              Payments handled on secure checkout. Prefer Cash App, Venmo, or in person? Choose pay another way and we will confirm.
+              Card payments run through Square&apos;s secure checkout. Prefer Cash App, Venmo, or cash? Choose Pay in Person and we&apos;ll confirm.
             </p>
           </div>
 
