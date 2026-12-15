@@ -112,8 +112,9 @@ export function getMerch(product: ProductLike) {
   const availableSizes = sizes.filter((s) => !s.soldOut)
 
   return {
-    name: merch?.name ?? product.title,
-    description: merch?.description ?? product.description,
+    // Live (owner-edited) wording wins over the built-in merchandising copy.
+    name: product.title || merch?.name || '',
+    description: product.description || merch?.description || '',
     sizes,
     order: merch?.order ?? 99,
     badge: sizes.find((s) => s.badge)?.badge,

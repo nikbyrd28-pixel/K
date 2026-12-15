@@ -83,7 +83,11 @@ export default function ProductDetailPage() {
     '@type': 'Product',
     name,
     description,
-    image: product.image ? `https://hubsandbabydoll.com${product.image}` : undefined,
+    image: product.image
+      ? product.image.startsWith('http')
+        ? product.image
+        : `https://hubsandbabydoll.com${product.image}`
+      : undefined,
     brand: { '@type': 'Brand', name: 'Hubs & Babydoll' },
     offers: {
       '@type': 'AggregateOffer',

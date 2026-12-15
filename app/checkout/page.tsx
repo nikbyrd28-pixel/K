@@ -520,11 +520,14 @@ export default function CheckoutPage() {
                   <span>−${discount.toFixed(2)}</span>
                 </div>
               )}
-              {shipping > 0 && (
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Shipping</span>
-                  <span>${shipping.toFixed(2)}</span>
-                </div>
+              {form.method === 'Ship to me' && (
+                <>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-muted-foreground">Shipping</span>
+                    <span>{shipping > 0 ? `$${shipping.toFixed(2)}` : 'Free'}</span>
+                  </div>
+                  {shop.shippingNote && <p className="text-xs text-muted-foreground -mt-1">{shop.shippingNote}</p>}
+                </>
               )}
               <div className="flex items-center justify-between pt-2">
                 <span className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Estimated total</span>

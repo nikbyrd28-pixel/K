@@ -1,5 +1,5 @@
 import 'server-only'
-import { get, put } from '@vercel/blob'
+import { BlobPreconditionFailedError, get, put } from '@vercel/blob'
 import { mergeCatalog, type CatalogSize, type EffectiveItem, type ProductRow } from '@/lib/catalog'
 
 /**
@@ -20,45 +20,69 @@ export type ShopSettings = {
 
 export type ShopStore = { products: ProductRow[]; settings: ShopSettings; updatedAt?: string; updatedBy?: string }
 
+/** Storage couldn't be read. Callers must not treat this as "nothing saved". */
+export class StoreUnavailable extends Error {}
+
 export const DEFAULT_SETTINGS: ShopSettings = { shippingFlat: 12, shippingNote: 'Ships in 2-3 business days.' }
 const PATH = 'shop/store.json'
 
 export const storageConfigured = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN)
 
-let cache: { at: number; data: ShopStore } | null = null
+let cache: { at: number; data: ShopStore; etag: string | null } | null = null
 const CACHE_MS = 10_000
 
-export async function readStore(opts: { fresh?: boolean } = {}): Promise<ShopStore> {
-  const empty: ShopStore = { products: [], settings: DEFAULT_SETTINGS }
+/**
+ * Read the saved edits. "Nothing saved yet" returns an empty store; any other
+ * failure throws StoreUnavailable (after trying the last good copy), so a
+ * storage hiccup can never look like an empty catalog: that would revive
+ * hidden products and let a save wipe out the owner's edits.
+ */
+export async function readStore(opts: { fresh?: boolean } = {}): Promise<ShopStore & { etag: string | null }> {
+  const empty = { products: [], settings: DEFAULT_SETTINGS, etag: null }
   if (!storageConfigured()) return empty
-  if (!opts.fresh && cache && Date.now() - cache.at < CACHE_MS) return cache.data
+  if (!opts.fresh && cache && Date.now() - cache.at < CACHE_MS) return { ...cache.data, etag: cache.etag }
   try {
     const res = await get(PATH, { access: 'public', useCache: false })
-    if (!res || res.statusCode !== 200) {
-      cache = { at: Date.now(), data: empty }
+    if (!res) {
+      cache = { at: Date.now(), data: empty, etag: null }
       return empty
     }
+    if (res.statusCode !== 200) throw new Error(`blob status ${res.statusCode}`)
     const parsed = sanitizeStore(JSON.parse(await new Response(res.stream).text()))
-    cache = { at: Date.now(), data: parsed }
-    return parsed
+    const etag = res.blob.etag || res.headers.get('etag')
+    cache = { at: Date.now(), data: parsed, etag }
+    return { ...parsed, etag }
   } catch (e) {
     console.error('readStore failed', e)
-    // Keep serving the last good copy rather than reverting to defaults.
-    return cache?.data ?? empty
+    if (!opts.fresh && cache) return { ...cache.data, etag: cache.etag }
+    throw new StoreUnavailable('storage unavailable')
   }
 }
 
-export async function writeStore(data: ShopStore) {
+/** Someone else saved since this editor loaded. */
+export class StoreConflict extends Error {}
+
+export async function writeStore(data: ShopStore, expectedEtag: string | null) {
   const clean = sanitizeStore(data)
-  await put(PATH, JSON.stringify(clean), {
-    access: 'public',
-    addRandomSuffix: false,
-    allowOverwrite: true,
-    contentType: 'application/json',
-    cacheControlMaxAge: 60,
-  })
-  cache = { at: Date.now(), data: clean }
-  return clean
+  try {
+    const blob = await put(PATH, JSON.stringify(clean), {
+      access: 'public',
+      addRandomSuffix: false,
+      // First save creates the file; later saves must match the version the
+      // editor loaded, so two open tabs can't silently undo each other.
+      ...(expectedEtag ? { ifMatch: expectedEtag } : { allowOverwrite: false }),
+      contentType: 'application/json',
+      cacheControlMaxAge: 60,
+    })
+    const etag = blob.etag ?? null
+    cache = { at: Date.now(), data: clean, etag }
+    return { ...clean, etag }
+  } catch (e) {
+    if (e instanceof BlobPreconditionFailedError || /already exists/i.test(String((e as Error)?.message))) {
+      throw new StoreConflict('changed elsewhere')
+    }
+    throw e
+  }
 }
 
 /** Every product as the shop shows it: built-in list + saved edits. */

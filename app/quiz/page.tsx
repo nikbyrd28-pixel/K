@@ -4,7 +4,8 @@ import { useMemo, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ChevronLeft, Check, Sparkles } from 'lucide-react'
-import { CATALOG, type CatalogItem } from '@/lib/catalog'
+import { type CatalogItem } from '@/lib/catalog'
+import { useProducts } from '@/hooks/use-products'
 import { useShoppingCart } from '@/components/shopping-cart-provider'
 import { cartItemId, cartItemTitle } from '@/lib/cart'
 
@@ -42,7 +43,7 @@ const QUESTIONS: Question[] = [
   },
 ]
 
-function recommend(a: Record<string, string>): CatalogItem {
+function recommend(a: Record<string, string>, CATALOG: CatalogItem[]): CatalogItem | undefined {
   const has = (h: string, ...parts: string[]) => parts.every((p) => h.includes(p))
 
   // For him → beard set first, then the HEARD Bay Rum box.
@@ -79,6 +80,22 @@ export default function QuizPage() {
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [done, setDone] = useState(false)
   const { addToCart, openCart } = useShoppingCart()
+  // Only products that are showing and have a size in stock can be recommended.
+  const { products, isLoading } = useProducts()
+  const live = useMemo<CatalogItem[]>(
+    () =>
+      products
+        .map((p) => ({
+          handle: p.handle,
+          name: p.title,
+          description: p.description,
+          image: p.image,
+          imageAlt: p.imageAlt,
+          sizes: p.liveSizes.filter((s) => !s.soldOut && s.price > 0),
+        }))
+        .filter((p) => p.sizes.length > 0),
+    [products],
+  )
 
   const pick = (qid: string, value: string) => {
     const next = { ...answers, [qid]: value }
@@ -92,7 +109,7 @@ export default function QuizPage() {
     if (step > 0) setStep(step - 1)
   }
 
-  const result = useMemo(() => (done ? recommend(answers) : null), [done, answers])
+  const result = useMemo(() => (done && !isLoading ? recommend(answers, live) ?? null : null), [done, answers, live, isLoading])
 
   if (done && result) {
     const size = result.sizes[0]

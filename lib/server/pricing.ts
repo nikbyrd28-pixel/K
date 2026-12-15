@@ -17,7 +17,7 @@ async function priceList() {
   for (const item of items) {
     if (!item.active) continue
     for (const sz of item.sizes) {
-      if (sz.soldOut) continue
+      if (sz.soldOut || !(sz.price > 0)) continue
       map.set(cartItemId(item.handle, sz.size), { name: `${item.name} (${sz.size})`, cents: Math.round(sz.price * 100) })
     }
   }

@@ -1,9 +1,6 @@
-import Link from 'next/link'
-
 /**
  * The owner's start page. Orders, payments and customers live in Square (her
- * built-in CRM); order, signup and affiliate alerts arrive by email; products
- * and prices are edited in lib/catalog.ts.
+ * built-in CRM); order, signup and affiliate alerts arrive by email.
  */
 const TILES = [
   {
@@ -24,23 +21,17 @@ const TILES = [
     href: 'https://mail.google.com',
     cta: 'Open Gmail',
   },
-  {
-    title: 'Products, prices & shipping',
-    body: 'Need to change a price, a description, a photo, shipping, or mark something sold out? Text Nik the change and it goes live the same day.',
-    href: '',
-    cta: '',
-  },
 ]
 
-export function OwnerHub() {
+export function OwnerHub({ compact = false }: { compact?: boolean }) {
   return (
-    <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
-      <h1 className="text-4xl lg:text-5xl mb-3 text-balance">Your shop</h1>
-      <p className="text-muted-foreground mb-10 max-w-2xl text-pretty">
-        Everything for running Hubs &amp; Babydoll, in one place. Your orders, payments, and customers are kept
-        safely in your Square account.
-      </p>
-      <div className="grid gap-5 sm:grid-cols-2">
+    <section>
+      {!compact && (
+        <p className="text-muted-foreground mb-6 max-w-2xl text-pretty">
+          Your orders, payments, and customers are kept safely in your Square account.
+        </p>
+      )}
+      <div className="grid gap-4 sm:grid-cols-3">
         {TILES.map((t) => (
           <div key={t.title} className="flex flex-col rounded-md border border-border bg-card p-6">
             <h2 className="text-xl mb-2">{t.title}</h2>
@@ -58,11 +49,6 @@ export function OwnerHub() {
           </div>
         ))}
       </div>
-      <p className="mt-10 text-sm text-muted-foreground">
-        <Link href="/" className="underline underline-offset-4">
-          Back to the shop
-        </Link>
-      </p>
     </section>
   )
 }
