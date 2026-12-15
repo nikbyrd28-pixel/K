@@ -34,12 +34,14 @@ import { SUPA_URL, SUPA_KEY } from '@/lib/supabase'
 const fetcher = (url: string) =>
   fetch(url, {
     headers: { apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}` },
-    // A hung backend must never leave shoppers on a skeleton: after 4s we fall
-    // back to the built-in catalog.
-    signal: AbortSignal.timeout(4000),
+    // A hung backend must never leave shoppers on a skeleton: after 8s the
+    // request fails, the built-in catalog shows, and SWR retries in the
+    // background so the owner's saved prices and stock still arrive.
+    signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(8000) : undefined,
+  }).then((res) => {
+    if (!res.ok) throw new Error(`hb_products ${res.status}`)
+    return res.json()
   })
-    .then((res) => (res.ok ? res.json() : []))
-    .catch(() => [])
 
 export function useProducts() {
   // Load the owner's saved edits; the built-in catalog is the fallback, so the
