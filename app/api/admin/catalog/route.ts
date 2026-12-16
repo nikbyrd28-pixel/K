@@ -8,7 +8,7 @@ const noStore = { 'Cache-Control': 'no-store' }
 
 /** Everything the editor shows: every product (hidden ones too) and settings. */
 export async function GET(req: Request) {
-  if (!isAdmin(req)) return NextResponse.json({ error: 'Please sign in.' }, { status: 401, headers: noStore })
+  if (!(await isAdmin(req))) return NextResponse.json({ error: 'Please sign in.' }, { status: 401, headers: noStore })
   let store
   try {
     store = await readStore({ fresh: true })
@@ -38,7 +38,7 @@ export async function GET(req: Request) {
 /** Save the whole catalog and settings. */
 export async function PUT(req: Request) {
   if (!sameOrigin(req)) return NextResponse.json({ error: 'Not allowed.' }, { status: 403 })
-  if (!isAdmin(req)) return NextResponse.json({ error: 'Please sign in again.' }, { status: 401 })
+  if (!(await isAdmin(req))) return NextResponse.json({ error: 'Please sign in again.' }, { status: 401 })
   if (!storageConfigured()) return NextResponse.json({ error: 'Saving isn’t set up yet. Ask Nik to connect storage.' }, { status: 503 })
   const body = await readJson(req, 500_000)
   if (!body) return NextResponse.json({ error: 'Nothing to save.' }, { status: 400 })

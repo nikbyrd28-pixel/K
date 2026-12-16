@@ -9,7 +9,7 @@ const MAX = 4 * 1024 * 1024
 /** Upload one product photo. Returns its public URL. */
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return NextResponse.json({ error: 'Not allowed.' }, { status: 403 })
-  if (!isAdmin(req)) return NextResponse.json({ error: 'Please sign in again.' }, { status: 401 })
+  if (!(await isAdmin(req))) return NextResponse.json({ error: 'Please sign in again.' }, { status: 401 })
   if (!storageConfigured()) return NextResponse.json({ error: 'Photo uploads aren’t set up yet.' }, { status: 503 })
   const form = await req.formData().catch(() => null)
   const file = form?.get('file')
